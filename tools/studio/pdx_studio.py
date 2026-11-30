@@ -513,28 +513,36 @@ class UploadTab(QWidget):
         left = QVBoxLayout()
         g = QGroupBox("Collegamento con il beacon")
         grid = QGridLayout(g)
-        self.via_wifi = QRadioButton("Wi-Fi (dashboard)")
-        self.via_usb = QRadioButton("USB (porta COM)")
-        self.via_wifi.setChecked(True)
-        grid.addWidget(self.via_wifi, 0, 0)
+        self.via_sd = QRadioButton("microSD via Wi-Fi (consigliato)")
+        self.via_wifi = QRadioButton("Wi-Fi, memoria della scheda")
+        self.via_usb = QRadioButton("USB (porta COM) — sconsigliato")
+        self.via_sd.setChecked(True)
         self.host = QLineEdit(core.DEFAULT_HOST)
         self.host.setMaximumWidth(160)
-        grid.addWidget(self.host, 0, 1)
-        grid.addWidget(self.via_usb, 1, 0)
+        self.host.setToolTip("192.168.4.1 con l'hotspot del beacon, oppure l'indirizzo sulla rete fissa")
+        grid.addWidget(self.via_sd, 0, 0)
+        grid.addWidget(self.host, 0, 1, 2, 1)
+        grid.addWidget(self.via_wifi, 1, 0)
+        grid.addWidget(self.via_usb, 2, 0)
         self.port = QComboBox()
         self.port.setMinimumWidth(240)
-        grid.addWidget(self.port, 1, 1)
+        grid.addWidget(self.port, 2, 1)
         rb = QPushButton("Aggiorna porte")
         rb.clicked.connect(self.refresh_ports)
-        grid.addWidget(rb, 1, 2)
-        hint = QLabel("Wi-Fi: collegare il PC alla rete <b>&lt;QRZ&gt;-BEACON</b> (attiva solo a TX ferma).<br>"
-                      "USB: cavo sulla porta TTL (CH340) della scheda; la TX dev'essere ferma.")
+        grid.addWidget(rb, 2, 2)
+        hint = QLabel("<b>microSD</b>: più monoscopi .bin sulla scheda (fino a 4 MB l'uno), scelti e messi in scaletta "
+                      "dalla dashboard; serve il firmware v1.3.0-dev-NET5 o seguente. In alternativa copiare i .bin nella "
+                      "cartella <b>beacon</b> della microSD con il lettore di schede del PC.<br>"
+                      "Wi-Fi: collegare il PC alla rete <b>&lt;QRZ&gt;-BEACON</b> (attiva solo a TX ferma) o alla rete "
+                      "fissa del beacon.<br>"
+                      "USB: molto lento (circa 5 KB/s, 6 minuti per 2 MB): usarlo solo se il Wi-Fi non è disponibile.")
         hint.setObjectName("hint")
         hint.setWordWrap(True)
-        grid.addWidget(hint, 2, 0, 1, 3)
+        grid.addWidget(hint, 3, 0, 1, 3)
         self.check_btn = QPushButton("Leggi lo stato della scheda")
         self.check_btn.clicked.connect(self.read_status)
-        grid.addWidget(self.check_btn, 3, 0, 1, 3)
+        grid.addWidget(self.check_btn, 4, 0, 1, 3)
+        self.via_usb.toggled.connect(self._usb_warn)
         left.addWidget(g)
 
         g = QGroupBox("Sulla scheda")
@@ -595,6 +603,10 @@ class UploadTab(QWidget):
         self.kind: str | None = None
         self.refresh_ports()
 
+    def _usb_warn(self, on: bool):
+        if on:
+            self.log.appendPlainText("USB scelto: funziona, ma è molto lento (circa 5 KB/s). Meglio la microSD via Wi-Fi.")
+
     # --- porte e file
     def refresh_ports(self):
         cur = self.port.currentData()
@@ -652,6 +664,8 @@ class UploadTab(QWidget):
 
     # --- operazioni sulla scheda
     def _target(self) -> tuple[str, str]:
+        if self.via_sd.isChecked():
+            return "sd", self.host.text().strip() or core.DEFAULT_HOST
         if self.via_wifi.isChecked():
             return "wifi", self.host.text().strip() or core.DEFAULT_HOST
         port = self.port.currentData()
@@ -670,7 +684,7 @@ class UploadTab(QWidget):
         self.busy = True
         for w in (self.up_btn, self.check_btn, self.er_video, self.er_image):
             w.setEnabled(False)
-        self.log.appendPlainText(f"{what} ({'Wi-Fi ' if mode == 'wifi' else ''}{where})…")
+        self.log.appendPlainText(f"{what} ({'microSD via Wi-Fi ' if mode == 'sd' else 'Wi-Fi ' if mode == 'wifi' else ''}{where})…")
         job = Job(lambda log, prog: fn(mode, where, log, prog))
         job.s.log.connect(self.log.appendPlainText)
         job.s.progress.connect(lambda a, b: (self.bar.setMaximum(b), self.bar.setValue(a)))
@@ -687,6 +701,17 @@ class UploadTab(QWidget):
 
     def read_status(self):
         def fn(mode, where, log, prog):
+            if mode == "sd":
+                j = core.wifi_sd_list(where)
+                if not j.get("ok"):
+                    return [f"microSD non disponibile: {j.get('why', '?')}"]
+                lines = [f"microSD {j.get('card', '')}: {j.get('free', '?')} MB liberi su {j.get('mb', '?')} MB"]
+                for f in j.get("files", []):
+                    lines.append(f"{'✔' if f.get('ok') else '✘'} {f.get('name')}  {f.get('size', 0) / 1048576:.2f} MB  "
+                                 f"{f.get('desc', '')}")
+                if len(lines) == 1:
+                    lines.append("cartella /beacon vuota")
+                return lines
             if mode == "wifi":
                 j = core.wifi_status(where)
                 m = j.get("media", {})
@@ -703,8 +728,17 @@ class UploadTab(QWidget):
                   "Leggo lo stato")
 
     @staticmethod
-    def _present(mode: str, where: str, kind: str) -> str:
-        """descrizione di ciò che la scheda ha oggi nell'area personalizzata di quel tipo ('assente' se vuota)"""
+    def _present(mode: str, where: str, kind: str, name: str = "") -> str:
+        """descrizione di ciò che la scheda ha oggi nell'area personalizzata di quel tipo ('assente' se vuota);
+        sulla microSD: il file con lo stesso nome"""
+        if mode == "sd":
+            j = core.wifi_sd_list(where)
+            if not j.get("ok"):
+                raise RuntimeError(f"microSD non disponibile: {j.get('why', '?')}")
+            for f in j.get("files", []):
+                if f.get("name", "").lower() == name.lower():
+                    return f"{f.get('name')} ({f.get('desc', '')})"
+            return "assente"
         if mode == "wifi":
             m = core.wifi_status(where).get("media", {})
             return str(m.get("es_usr" if kind == "VIDEO" else "img_usr", "?"))
@@ -720,6 +754,8 @@ class UploadTab(QWidget):
         def done(cur: str):
             empty = cur.lower().startswith("assente")
             what = "il video personalizzato" if kind == "VIDEO" else "l'immagine personalizzata"
+            if self.via_sd.isChecked():
+                what = "un file con lo stesso nome sulla microSD"
             if empty:
                 if action == "erase":
                     QMessageBox.information(self, APP_NAME, f"Sulla scheda {what} è già assente.")
@@ -734,7 +770,8 @@ class UploadTab(QWidget):
             box.setDefaultButton(QMessageBox.Yes if empty else QMessageBox.No)
             if box.exec() == QMessageBox.Yes:
                 then()
-        self._run(lambda mode, where, log, prog: self._present(mode, where, kind), done,
+        name = Path(self.file.text().strip().strip('"')).name
+        self._run(lambda mode, where, log, prog: self._present(mode, where, kind, name), done,
                   "Controllo cosa c'è sulla scheda")
 
     def upload(self):
@@ -742,14 +779,25 @@ class UploadTab(QWidget):
         kind = self.kind
         if not kind:
             return
+        if self.via_sd.isChecked():
+            if kind != "VIDEO":
+                QMessageBox.warning(self, APP_NAME, "Sulla microSD vanno i monoscopi .bin (video). Le immagini si "
+                                    "caricano nella memoria della scheda (Wi-Fi, memoria della scheda).")
+                return
+            if not core.sd_name_ok(p.name):
+                QMessageBox.warning(self, APP_NAME, "Nome del file non adatto alla microSD: .bin, al massimo 47 "
+                                    "caratteri, senza caratteri speciali. Rinominare il file e riprovare.")
+                return
         self._ask_over(kind, "upload", lambda: self._do_upload(p, kind))
 
     def _do_upload(self, p: Path, kind: str):
         def fn(mode, where, log, prog):
             data = p.read_bytes() if p.suffix.lower() == ".bin" else core.image_bin(p)
             core.check_upload_data(kind, data)
-            log(f"{len(data)} byte da caricare" + ("" if mode == "wifi" else
+            log(f"{len(data)} byte da caricare" + ("" if mode in ("wifi", "sd") else
                 f" (via USB circa {len(data) / 5200 / 60:.0f} min)"))
+            if mode == "sd":
+                return core.wifi_sd_upload(p.name, data, where, prog)
             if mode == "wifi":
                 return core.wifi_upload(kind, data, where, prog)
             with core.Board(where) as b:
@@ -757,6 +805,11 @@ class UploadTab(QWidget):
         self._run(fn, lambda msg: (self.log.appendPlainText(f"OK: {msg}"), self.read_status()), "Carico")
 
     def erase(self, kind: str):
+        if self.via_sd.isChecked():
+            QMessageBox.information(self, APP_NAME, "I file della microSD si cancellano dalla dashboard del beacon "
+                                    "(sezione microSD) o con il lettore di schede del PC. Questi pulsanti cancellano "
+                                    "la memoria della scheda: scegliere «Wi-Fi, memoria della scheda» o USB.")
+            return
         self._ask_over(kind, "erase", lambda: self._do_erase(kind))
 
     def _do_erase(self, kind: str):

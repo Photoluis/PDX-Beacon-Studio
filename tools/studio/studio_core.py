@@ -333,6 +333,57 @@ def wifi_erase(kind: str, host: str = DEFAULT_HOST) -> str:
     return j.get("msg", "cancellato")
 
 
+# ------------------------------------------------------------------------------------------------- microSD via Wi-Fi
+# firmware v1.3.0-dev-NET5 e seguenti: più monoscopi .bin nella cartella /beacon della microSD della scheda
+
+SD_MAX = 4 * 1024 * 1024
+
+
+def sd_name_ok(name: str) -> bool:
+    bad = set('"\\/|:*?<>')
+    return (5 <= len(name) <= 47 and name.lower().endswith(".bin") and all(32 <= ord(c) <= 126 for c in name)
+            and not any(c in bad for c in name))
+
+
+def wifi_sd_list(host: str = DEFAULT_HOST, timeout: float = 10.0) -> dict:
+    """GET /api/sd: {"ok":..,"card":..,"mb":..,"free":..,"files":[{"name","size","ok","desc"}]}"""
+    c = http.client.HTTPConnection(host, 80, timeout=timeout)
+    try:
+        c.request("GET", "/api/sd")
+        r = c.getresponse()
+        if r.status == 404:
+            raise RuntimeError("il firmware della scheda non gestisce ancora la microSD (serve v1.3.0-dev-NET5 o seguente)")
+        return json.loads(r.read().decode("utf-8", "replace"))
+    finally:
+        c.close()
+
+
+def wifi_sd_upload(name: str, data: bytes, host: str = DEFAULT_HOST, progress: ProgressFn | None = None) -> str:
+    """POST /api/sdupload?name=<file.bin>: il file va nella cartella /beacon della microSD (stesso nome = sostituito)"""
+    if not sd_name_ok(name):
+        raise ValueError("nome del file non adatto alla microSD: .bin, al massimo 47 caratteri, senza caratteri speciali")
+    if len(data) > SD_MAX:
+        raise ValueError("file oltre 4 MB")
+    from urllib.parse import quote
+    c = http.client.HTTPConnection(host, 80, timeout=60)
+    try:
+        c.putrequest("POST", "/api/sdupload?name=" + quote(name))
+        c.putheader("Content-Type", "application/octet-stream")
+        c.putheader("Content-Length", str(len(data)))
+        c.endheaders()
+        step = 8192
+        for off in range(0, len(data), step):
+            c.send(data[off:off + step])
+            if progress:
+                progress(min(off + step, len(data)), len(data))
+        j = json.loads(c.getresponse().read().decode("utf-8", "replace"))
+    finally:
+        c.close()
+    if not j.get("ok"):
+        raise RuntimeError(j.get("msg", "caricamento non riuscito"))
+    return j.get("msg", "caricato")
+
+
 # ------------------------------------------------------------------------------------------------- scheda via USB
 
 def serial_ports() -> list[tuple[str, str]]:
