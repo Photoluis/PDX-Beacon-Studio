@@ -62,7 +62,7 @@ radiolatarnia; *Carica sul beacon →* przechodzi do karty wgrywania z już wybr
 Radiolatarnia **nie może nadawać**. Wybierz sposób połączenia komputera z płytką:
 
 - **Wi-Fi (panel):** połącz komputer z punktem dostępowym radiolatarni `<ZNAK>-BEACON` (aktywny tylko przy
-  zatrzymanym nadawaniu); adres to `192.168.4.1`. To szybsza droga.
+  zatrzymanym nadawaniu); adres to `192.168.4.1`. To szybsza droga. Hasło fabryczne: `beacon13cm` (można je zmienić w panelu).
 
 ![Wgrywanie przez Wi-Fi](docs/img/upload1_wifi.jpg)
 

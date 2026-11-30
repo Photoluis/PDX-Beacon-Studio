@@ -62,7 +62,7 @@ transmitirá la baliza; *Carica sul beacon →* lleva a la pestaña de carga con
 La baliza **no debe estar transmitiendo**. Elija cómo se comunica el PC con la placa:
 
 - **Wi-Fi (panel):** conecte el PC al punto de acceso de la baliza `<INDICATIVO>-BEACON` (activo solo con la TX
-  parada); la dirección es `192.168.4.1`. Es el camino más rápido.
+  parada); la dirección es `192.168.4.1`. Es el camino más rápido. Contraseña de fábrica: `beacon13cm` (se cambia desde el panel).
 
 ![Carga por Wi-Fi](docs/img/upload1_wifi.jpg)
 

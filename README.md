@@ -61,7 +61,7 @@ beacon will transmit; *Carica sul beacon →* takes you to the upload tab with t
 The beacon must **not be transmitting**. Choose how the PC talks to the board:
 
 - **Wi-Fi (dashboard):** join the PC to the beacon's access point `<CALL>-BEACON` (active only when the TX is
-  stopped); the address is `192.168.4.1`. This is the faster way.
+  stopped); the address is `192.168.4.1`. This is the faster way. Factory password: `beacon13cm` (it can be changed in the dashboard).
 
 ![Wi-Fi upload](docs/img/upload1_wifi.jpg)
 

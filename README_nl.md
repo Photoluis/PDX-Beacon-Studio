@@ -62,7 +62,7 @@ uitzenden; *Carica sul beacon →* opent het upload-tabblad met het bestand al g
 Het baken mag **niet uitzenden**. Kies hoe de pc met de print praat:
 
 - **Wifi (dashboard):** verbind de pc met het toegangspunt van het baken `<ROEPNAAM>-BEACON` (alleen actief als de
-  uitzending stilstaat); het adres is `192.168.4.1`. Dit is de snelste weg.
+  uitzending stilstaat); het adres is `192.168.4.1`. Dit is de snelste weg. Fabriekswachtwoord: `beacon13cm` (te wijzigen in het dashboard).
 
 ![Upload via wifi](docs/img/upload1_wifi.jpg)
 

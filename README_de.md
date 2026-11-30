@@ -63,7 +63,7 @@ Bake senden wird; *Carica sul beacon →* öffnet den Upload-Reiter mit der bere
 Die Bake darf **nicht senden**. Wählen, wie der PC mit der Platine spricht:
 
 - **WLAN (Dashboard):** den PC mit dem Zugangspunkt der Bake `<RUFZEICHEN>-BEACON` verbinden (nur bei gestoppter
-  Sendung aktiv); Adresse `192.168.4.1`. Das ist der schnellere Weg.
+  Sendung aktiv); Adresse `192.168.4.1`. Das ist der schnellere Weg. Werkspasswort: `beacon13cm` (im Dashboard änderbar).
 
 ![Upload über WLAN](docs/img/upload1_wifi.jpg)
 

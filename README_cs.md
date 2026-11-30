@@ -61,7 +61,7 @@ počítadlem snímků (užitečné pro ztracené snímky na straně přijímače
 Maják **nesmí vysílat**. Zvolte, jak počítač komunikuje s deskou:
 
 - **Wi-Fi (panel):** připojte počítač k přístupovému bodu majáku `<ZNAČKA>-BEACON` (aktivní jen při zastaveném
-  vysílání); adresa je `192.168.4.1`. To je rychlejší cesta.
+  vysílání); adresa je `192.168.4.1`. To je rychlejší cesta. Tovární heslo: `beacon13cm` (lze změnit v panelu).
 
 ![Nahrání přes Wi-Fi](docs/img/upload1_wifi.jpg)
 

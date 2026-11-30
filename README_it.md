@@ -59,7 +59,7 @@ beacon trasmetterà; *Carica sul beacon →* porta alla scheda del caricamento c
 Il beacon **non deve trasmettere**. Scegliere come il PC parla con la scheda:
 
 - **Wi-Fi (dashboard):** collegare il PC all'access point del beacon `<QRZ>-BEACON` (attivo solo a TX ferma);
-  l'indirizzo è `192.168.4.1`. È la strada più veloce.
+  l'indirizzo è `192.168.4.1`. È la strada più veloce. Password di fabbrica: `beacon13cm` (si cambia dalla dashboard).
 
 ![Caricamento via Wi-Fi](docs/img/upload1_wifi.jpg)
 

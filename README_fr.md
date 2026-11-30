@@ -62,7 +62,7 @@ la balise émettra ; *Carica sul beacon →* ouvre l'onglet de chargement avec l
 La balise **ne doit pas émettre**. Choisir comment le PC dialogue avec la carte :
 
 - **Wi-Fi (tableau de bord) :** connecter le PC au point d'accès de la balise `<INDICATIF>-BEACON` (actif seulement
-  à émission arrêtée) ; l'adresse est `192.168.4.1`. C'est la voie la plus rapide.
+  à émission arrêtée) ; l'adresse est `192.168.4.1`. C'est la voie la plus rapide. Mot de passe d'usine : `beacon13cm` (modifiable dans le tableau de bord).
 
 ![Chargement par Wi-Fi](docs/img/upload1_wifi.jpg)
 

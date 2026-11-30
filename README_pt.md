@@ -63,7 +63,7 @@ transmitir; *Carica sul beacon →* abre o separador de carregamento com o fiche
 O farol **não pode estar a transmitir**. Escolha como o PC comunica com a placa:
 
 - **Wi-Fi (painel):** ligue o PC ao ponto de acesso do farol `<INDICATIVO>-BEACON` (ativo só com a TX parada); o
-  endereço é `192.168.4.1`. É o caminho mais rápido.
+  endereço é `192.168.4.1`. É o caminho mais rápido. Palavra-passe de fábrica: `beacon13cm` (altera-se no painel).
 
 ![Carregamento por Wi-Fi](docs/img/upload1_wifi.jpg)
 
