@@ -158,6 +158,14 @@ class BinOptions:
     label_freq: str = ""
 
 
+def bin_file_name(stem: str, sr: int, fec: str) -> str:
+    """nome proposto per il monoscopio: sorgente + SR minimo + FEC più robusto con cui va trasmesso,
+    es. IZ7PDX_333kS_FEC1-2.bin; solo caratteri adatti alla microSD, al massimo 47 caratteri"""
+    tail = f"_{sr // 1000}kS_FEC{fec.replace('/', '-')}.bin"
+    clean = "".join(ch if ch.isascii() and (ch.isalnum() or ch in "-_") else "_" for ch in stem).strip("_") or "monoscopio"
+    return clean[:47 - len(tail)] + tail
+
+
 def prepare_source(o: BinOptions, info: SourceInfo | None, workdir: Path, log: LogFn) -> tuple[list[str], list[str]]:
     """taglio (inizio e durata del loop) e inquadratura 16:9 della sorgente in un file intermedio quasi senza perdite;
     ritorna gli argomenti video e audio per make_es"""

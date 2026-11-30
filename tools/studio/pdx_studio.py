@@ -445,7 +445,7 @@ class MonoscopeTab(QWidget):
     # --- creazione
     def make_bin(self):
         stem = self.info.path.stem if self.info else "monoscopio_std"
-        default = str(Path.home() / "Documents" / f"{stem}_es.bin")
+        default = str(Path.home() / "Documents" / core.bin_file_name(stem, self.sr.currentData(), self.fec.currentData()))
         out, _ = QFileDialog.getSaveFileName(self, "Salva il monoscopio", default, "Monoscopio beacon (*.bin)")
         if not out:
             return
