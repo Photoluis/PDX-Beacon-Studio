@@ -1,35 +1,16 @@
 # PDX Beacon Studio
 
-**Pre-release 0.1.1** · App per Windows per l'[ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon)
-· di IZ7PDX · GPL-3.0 · [English](README.md)
+*[English](README.md) · Italiano · [Deutsch](README_de.md) · [Français](README_fr.md) · [Español](README_es.md) ·
+[Português](README_pt.md) · [Nederlands](README_nl.md) · [Polski](README_pl.md) · [Čeština](README_cs.md) ·
+[Русский](README_ru.md) · [日本語](README_ja.md) · [中文](README_zh.md)*
 
-Trasforma qualsiasi video o immagine in un monoscopio `.bin` per il beacon e lo carica sulla scheda, senza riga di
-comando.
+**Pre-release 0.1.1** · App per Windows per l'[ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon)
+· di IZ7PDX · GPL-3.0
+
+Trasforma qualsiasi video o immagine in un monoscopio `.bin` per il beacon e lo carica sulla scheda via Wi-Fi o
+USB, senza riga di comando.
 
 > È una pre-release: segnalate i problemi nelle Issues.
-
-![Scheda Monoscopio](docs/img/studio_monoscope.png)
-
-## Cosa fa
-
-**Monoscopio .bin**
-- si trascina un video (MP4, MOV, MKV, AVI…) o un'immagine (JPG, PNG…) e si vede il fotogramma come andrà in aria;
-- si scelgono il punto di inizio, la durata del loop (19,2 s × 1–5) e l'inquadratura 16:9 (riempi ritagliando oppure
-  intero con bande nere);
-- audio: tono da 1 kHz, audio del video o file audio, 32–64 kbit/s;
-- SR minimo e FEC più robusto con cui si trasmetterà: da questi dipende il bitrate del video;
-- scritte QRZ / frequenza e fascia con il contatore dei fotogrammi, facoltative;
-- stima prudente della dimensione rispetto ai 3 MB dell'area personalizzata, aggiornata mentre si cambia;
-- **Anteprima**: il `.bin` ricostruito in MP4, cioè esattamente ciò che il beacon trasmetterà.
-
-**Carica sul beacon**
-- via **Wi-Fi** (PC collegato a `<QRZ>-BEACON`, dashboard su 192.168.4.1) o via **USB** (porta COM della scheda);
-- mostra i file presenti, carica il video personalizzato o l'immagine personalizzata (JPG/PNG convertite da sole a
-  320x180), cancella i file personalizzati;
-- prima di sostituire o cancellare legge la scheda e **dice il nome del file che andrà perso**;
-- la TX dev'essere ferma. La USB è lenta (circa 5 KB/s: ~6 minuti per 2 MB); il Wi-Fi è più veloce.
-
-![Scheda Carica](docs/img/studio_upload.png)
 
 ## Scaricare e avviare
 
@@ -37,6 +18,78 @@ comando.
 2. Scompattarlo dove si vuole e avviare `PDX_Beacon_Studio.exe`. ffmpeg è incluso: non serve installare altro.
 
 Windows può avvisare che l'editore è sconosciuto (l'app non è firmata): *Ulteriori informazioni → Esegui comunque*.
+
+## 1. Creare il `.bin` del beacon (scheda *Monoscopio .bin*)
+
+**Partenza.** Senza sorgente l'app crea il monoscopio standard (barre colorate). Il pannello a destra contiene
+tutte le impostazioni; la barra *Stima* mostra la dimensione rispetto ai 3 MB dell'area personalizzata.
+
+![Scheda Monoscopio vuota](docs/img/step1_start.jpg)
+
+**Caricare un video o un'immagine.** Trascinarlo sull'area nera o usare *Apri file…* (MP4, MOV, MKV, AVI, JPG,
+PNG…). L'anteprima mostra il fotogramma come andrà in aria. Con il cursore *Inizio* si sceglie dove parte il loop;
+*Durata del loop* ne fissa la lunghezza (19,2 s × 1–5); *Inquadratura 16:9* riempie ritagliando (*Riempi*) o
+tiene l'immagine intera con bande nere (*Intero*).
+
+![Video caricato](docs/img/step2_video.jpg)
+
+**Trasmissione.** *SR minimo* e *FEC più robusto* sono il symbol rate più basso e il FEC più robusto con cui si
+trasmetterà: da questi si calcola il bitrate del video, così il monoscopio va bene con tutte le impostazioni pari
+o superiori. La stima cambia subito (qui 500 kS, FEC 1/2 → video 354 kbit/s).
+
+![Symbol rate e FEC](docs/img/step3_sr_fec.jpg)
+
+**Audio.** *Sorgente*: tono da 1 kHz del beacon, *Audio del video* oppure *File audio…*; *Qualità* 32–64 kbit/s.
+
+![Sorgente audio](docs/img/step4_audio.jpg)
+
+**Scritte.** *QRZ e frequenza nell'immagine* scrive nominativo e frequenza sull'immagine; *Fascia in basso*
+aggiunge una fascia con il contatore dei fotogrammi (utile per vedere i fotogrammi persi in ricezione).
+
+![QRZ, frequenza e contatore](docs/img/step5_texts.jpg)
+
+**Creare.** Premere *Crea monoscopio .bin*. Alla fine la riga verde conferma il file (qui H.265, loop 19,2 s,
+480 immagini, 0,92 MB: entra nei 3 MB). *Anteprima* ricostruisce il `.bin` in MP4, cioè esattamente ciò che il
+beacon trasmetterà; *Carica sul beacon →* porta alla scheda del caricamento con il file già scelto.
+
+![Monoscopio creato](docs/img/step6_done.jpg)
+
+## 2. Caricarlo sul beacon (scheda *Carica sul beacon*)
+
+Il beacon **non deve trasmettere**. Scegliere come il PC parla con la scheda:
+
+- **Wi-Fi (dashboard):** collegare il PC all'access point del beacon `<QRZ>-BEACON` (attivo solo a TX ferma);
+  l'indirizzo è `192.168.4.1`. È la strada più veloce.
+
+![Caricamento via Wi-Fi](docs/img/upload1_wifi.jpg)
+
+- **USB (porta COM):** collegare il cavo alla porta TTL (CH340) della scheda, premere *Aggiorna porte* e scegliere
+  la porta (qui `COM5 USB-SERIAL CH340`). La USB è lenta: circa 5 KB/s, ~6 minuti per 2 MB.
+
+![Caricamento via USB su COM5](docs/img/upload2_usb_com.jpg)
+
+Poi:
+
+1. **Prima leggere la scheda:** *Leggi lo stato della scheda* elenca cosa c'è (*Sulla scheda*): monoscopio
+   standard, video personalizzato, sfondo PiP standard, immagine personalizzata.
+2. Controllare il file in *File da caricare* (o sceglierlo con *Sfoglia…*) e premere **Carica sul beacon**. Prima
+   di sostituire o cancellare, l'app rilegge la scheda e **dice il nome del file che andrà perso**.
+3. Nella dashboard del beacon impostare *Monoscopio da trasmettere* = *video personalizzato* (o *immagine
+   personalizzata*), poi **Applica e salva**.
+
+*Cancella video personalizzato* / *Cancella immagine personalizzata* cancellano i file personalizzati; il
+monoscopio standard e lo sfondo standard del PiP sono protetti.
+
+![Stato della scheda letto via USB](docs/img/upload3_board_status.jpg)
+
+## L'alloggiamento della microSD
+
+![Retro della scheda con la microSD](docs/img/board_back_microsd.jpg)
+
+Sul retro della scheda c'è l'alloggiamento per una microSD. **Il firmware del beacon non la usa ancora**: i
+monoscopi stanno nella flash interna della scheda, con posto per un video personalizzato (fino a 3 MB) e
+un'immagine personalizzata, quindi ogni caricamento sostituisce il precedente. Tenere più video sulla microSD e
+scegliere dalla dashboard una scaletta da trasmettere a rotazione è allo studio per un prossimo firmware.
 
 ## Avvio dai sorgenti
 
@@ -53,7 +106,7 @@ Pacchetto: `powershell -ExecutionPolicy Bypass -File build_exe.ps1`.
 
 ## File
 
-- `tools/studio/`: l'app (`pdx_studio.py` interfaccia, `studio_core.py` logica, prova);
+- `tools/studio/`: l'app (`pdx_studio.py` interfaccia, `studio_core.py` logica, prove);
 - `tools/make_es.py`, `make_bg.py`, `make_symbols.py`, `tools/dvbs2/`: copiati invariati dal repository del beacon
   (codifica del monoscopio, formato immagine, tabelle dei bitrate DVB-S2).
 

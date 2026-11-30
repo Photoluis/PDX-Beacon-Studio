@@ -1,0 +1,119 @@
+# PDX Beacon Studio
+
+*[English](README.md) · [Italiano](README_it.md) · [Deutsch](README_de.md) · [Français](README_fr.md) ·
+[Español](README_es.md) · [Português](README_pt.md) · [Nederlands](README_nl.md) · Polski · [Čeština](README_cs.md) ·
+[Русский](README_ru.md) · [日本語](README_ja.md) · [中文](README_zh.md)*
+
+**Wersja wstępna 0.1.1** · Program dla Windows do [ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon)
+· autor IZ7PDX · GPL-3.0
+
+Zamienia dowolny film lub obraz w planszę testową `.bin` dla radiolatarni i wgrywa ją na płytkę przez Wi-Fi lub
+USB, bez wiersza poleceń.
+
+> Interfejs jest na razie po **włosku**: włoskie napisy podano niżej *kursywą*. To wersja wstępna: problemy prosimy
+> zgłaszać w Issues.
+
+## Pobranie i uruchomienie
+
+1. Pobierz `PDX_Beacon_Studio_v0.1.1-pre_Windows.zip` z [Releases](../../releases).
+2. Rozpakuj w dowolnym miejscu i uruchom `PDX_Beacon_Studio.exe`. ffmpeg jest w zestawie: nic więcej nie trzeba
+   instalować.
+
+Windows może ostrzec o nieznanym wydawcy (program nie jest podpisany): *Więcej informacji → Uruchom mimo to*.
+
+## 1. Tworzenie pliku `.bin` radiolatarni (karta *Monoscopio .bin*)
+
+**Start.** Bez źródła program tworzy standardową planszę (pasy kolorów). Prawy panel zawiera wszystkie ustawienia;
+pasek *Stima* (szacunek) pokazuje rozmiar względem 3 MB obszaru użytkownika.
+
+![Pusta karta planszy](docs/img/step1_start.jpg)
+
+**Wczytanie filmu lub obrazu.** Przeciągnij go na czarne pole albo użyj *Apri file…* (MP4, MOV, MKV, AVI, JPG,
+PNG…). Podgląd pokazuje klatkę tak, jak pójdzie w eter. Suwakiem *Inizio* wybiera się początek pętli; *Durata del
+loop* ustala jej długość (19,2 s × 1–5); *Inquadratura 16:9* wypełnia kadr przez przycięcie (*Riempi*) lub pokazuje
+cały obraz z czarnymi pasami (*Intero*).
+
+![Wczytany film](docs/img/step2_video.jpg)
+
+**Nadawanie.** *SR minimo* i *FEC più robusto* to najniższa szybkość symbolowa i najbardziej odporny FEC, z jakimi
+będziesz nadawać: z nich liczona jest przepływność wideo, więc plansza działa przy wszystkich ustawieniach równych
+lub wyższych. Szacunek zmienia się od razu (tu 500 kS, FEC 1/2 → wideo 354 kbit/s).
+
+![Szybkość symbolowa i FEC](docs/img/step3_sr_fec.jpg)
+
+**Dźwięk.** *Sorgente* (źródło): ton 1 kHz radiolatarni, dźwięk filmu (*Audio del video*) lub plik dźwiękowy
+(*File audio…*); *Qualità* 32–64 kbit/s.
+
+![Źródło dźwięku](docs/img/step4_audio.jpg)
+
+**Napisy.** *QRZ e frequenza nell'immagine* umieszcza znak wywoławczy i częstotliwość na obrazie; *Fascia in basso*
+dodaje pasek z licznikiem klatek (przydatny do wykrywania zgubionych klatek po stronie odbiornika).
+
+![Znak, częstotliwość i licznik klatek](docs/img/step5_texts.jpg)
+
+**Tworzenie.** Naciśnij *Crea monoscopio .bin*. Na koniec zielona linia potwierdza plik (tu H.265, pętla 19,2 s,
+480 klatek, 0,92 MB: mieści się w 3 MB). *Anteprima* odtwarza `.bin` jako MP4, dokładnie to, co nada
+radiolatarnia; *Carica sul beacon →* przechodzi do karty wgrywania z już wybranym plikiem.
+
+![Plansza utworzona](docs/img/step6_done.jpg)
+
+## 2. Wgrywanie do radiolatarni (karta *Carica sul beacon*)
+
+Radiolatarnia **nie może nadawać**. Wybierz sposób połączenia komputera z płytką:
+
+- **Wi-Fi (panel):** połącz komputer z punktem dostępowym radiolatarni `<ZNAK>-BEACON` (aktywny tylko przy
+  zatrzymanym nadawaniu); adres to `192.168.4.1`. To szybsza droga.
+
+![Wgrywanie przez Wi-Fi](docs/img/upload1_wifi.jpg)
+
+- **USB (port COM):** podłącz kabel do portu TTL (CH340) płytki, naciśnij *Aggiorna porte* i wybierz port (tu
+  `COM5 USB-SERIAL CH340`). USB jest wolne: około 5 KB/s, ~6 minut na 2 MB.
+
+![Wgrywanie przez USB na COM5](docs/img/upload2_usb_com.jpg)
+
+Następnie:
+
+1. **Najpierw odczytaj płytkę:** *Leggi lo stato della scheda* pokazuje zawartość (*Sulla scheda*): plansza
+   standardowa, film użytkownika, standardowe tło PiP, obraz użytkownika.
+2. Sprawdź plik w *File da caricare* (lub wybierz go przez *Sfoglia…*) i naciśnij **Carica sul beacon**. Przed
+   zastąpieniem lub skasowaniem program ponownie odczytuje płytkę i **podaje nazwę pliku, który zostanie utracony**.
+3. W panelu radiolatarni ustaw *Monoscopio da trasmettere* = *video personalizzato* (lub *immagine
+   personalizzata*), a potem **Applica e salva**.
+
+*Cancella video personalizzato* / *Cancella immagine personalizzata* kasują pliki użytkownika; plansza standardowa
+i standardowe tło PiP są chronione.
+
+![Stan płytki odczytany przez USB](docs/img/upload3_board_status.jpg)
+
+## Gniazdo microSD
+
+![Spód płytki z gniazdem microSD](docs/img/board_back_microsd.jpg)
+
+Na spodzie płytki jest gniazdo microSD. **Oprogramowanie radiolatarni jeszcze go nie używa**: plansze są w
+wewnętrznej pamięci flash, z miejscem na jeden film użytkownika (do 3 MB) i jeden obraz, więc każde wgranie zastępuje
+poprzednie. Przechowywanie wielu filmów na microSD i wybór w panelu listy nadawanej na zmianę jest rozważany dla
+przyszłego oprogramowania.
+
+## Uruchomienie ze źródeł
+
+```
+cd tools
+python -m venv .venv
+.venv\Scripts\python -m pip install -r ..\requirements.txt
+.venv\Scripts\python studio\pdx_studio.py
+```
+
+Potrzebny jest ffmpeg z libx265 w PATH (np. `winget install Gyan.FFmpeg`).
+Testy bez płytki: `.venv\Scripts\python studio\test_studio_core.py` i `studio\test_gui.py`.
+Budowa pakietu: `powershell -ExecutionPolicy Bypass -File build_exe.ps1`.
+
+## Pliki
+
+- `tools/studio/` — program (`pdx_studio.py` interfejs, `studio_core.py` logika, testy);
+- `tools/make_es.py`, `make_bg.py`, `make_symbols.py`, `tools/dvbs2/` — skopiowane bez zmian z repozytorium
+  radiolatarni (koder planszy, format obrazu, tabele przepływności DVB-S2).
+
+## Licencja
+
+GPL-3.0 (zob. `LICENSE`). Składniki zewnętrzne w pakiecie: [THIRD_PARTY.md](THIRD_PARTY.md).
+Kontakt: iz7pdx@gmail.com
