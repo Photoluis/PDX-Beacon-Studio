@@ -10,6 +10,10 @@ on:
       tag:
         description: "Release tag to attach the package to (e.g. v0.2.0)"
         required: true
+      ref:
+        description: "Branch or commit to build (empty = the tag)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -20,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name || inputs.tag }}
+          ref: ${{ github.event.release.tag_name || inputs.ref || inputs.tag }}
 
       - uses: actions/setup-python@v5
         with:
@@ -34,11 +38,12 @@ jobs:
       - name: Python packages
         run: pip install -r requirements.txt pyinstaller
 
-      - name: Static ffmpeg with libx265
+      - name: Static ffmpeg (GPL, libx265 and drawtext)
         run: |
-          curl -fsSL -o ff.tar.xz https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz
+          curl -fsSL -o ff.tar.xz https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz
           mkdir ff && tar -xf ff.tar.xz -C ff --strip-components=1
-          ff/ffmpeg -hide_banner -encoders | grep -q libx265
+          ff/bin/ffmpeg -hide_banner -encoders | grep -q libx265
+          ff/bin/ffmpeg -hide_banner -filters | grep -q drawtext
 
       - name: Build
         run: |
@@ -53,8 +58,8 @@ jobs:
             --hidden-import lang.es --hidden-import lang.pt --hidden-import lang.nl --hidden-import lang.pl \
             --hidden-import lang.cs --hidden-import lang.ru --hidden-import lang.ja --hidden-import lang.zh \
             --add-data "$W/tools/dvbs2/ldpc_tables.json:." \
-            --add-data "$W/ff/ffmpeg:ffmpeg" --add-data "$W/ff/ffprobe:ffmpeg" \
-            --add-data "$W/ff/GPLv3.txt:ffmpeg" --add-data "$W/ff/readme.txt:ffmpeg" \
+            --add-data "$W/ff/bin/ffmpeg:ffmpeg" --add-data "$W/ff/bin/ffprobe:ffmpeg" \
+            --add-data "$W/ff/LICENSE.txt:ffmpeg" \
             --add-data "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:fonts" \
             --add-data "/usr/share/doc/fonts-dejavu-core/copyright:fonts" \
             --exclude-module tkinter \
