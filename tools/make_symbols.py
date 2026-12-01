@@ -83,7 +83,8 @@ def make_ts(a, bitrate: float, duration: float, path: str, keyint: int = 50, loo
     fec_txt = getattr(a, "fec_label", a.fec)
     # no_sr: monoscopi del beacon (make_es.py), trasmessi a qualsiasi SR: niente SR nell'immagine (lo mostra il ricevitore)
     sr_txt = "" if getattr(a, "no_sr", False) else f"SR {a.sr // 1000} kS  "
-    lines = [a.callsign, f"BEACON DATV  {a.label_freq}" if a.label_freq else "BEACON DATV",
+    free = "".join(ch for ch in (a.label_freq or "") if ch not in "'\\%:;,[]=")
+    lines = [a.callsign, f"BEACON DATV  {free}" if free else "BEACON DATV",
              f"DVB-S2 QPSK  {fec_txt + '  ' if fec_txt else ''}{sr_txt}H.265"]
     text = ",".join(
         f"drawtext=fontfile='{font}':text='{t}':fontcolor=white:fontsize={56 if k == 0 else 26}:box=1:boxcolor=black@0.6"

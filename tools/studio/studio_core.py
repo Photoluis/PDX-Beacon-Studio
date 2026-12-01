@@ -160,8 +160,8 @@ class BinOptions:
 
 def bin_file_name(stem: str, sr: int, fec: str) -> str:
     """nome proposto per il monoscopio: sorgente + SR minimo + FEC più robusto con cui va trasmesso,
-    es. IZ7PDX_333kS_FEC1-2.bin; solo caratteri adatti alla microSD, al massimo 47 caratteri"""
-    tail = f"_{sr // 1000}kS_FEC{fec.replace('/', '-')}.bin"
+    es. IZ7PDX_SR_Min_333kS_FEC1-2.bin; solo caratteri adatti alla microSD, al massimo 47 caratteri"""
+    tail = f"_SR_Min_{sr // 1000}kS_FEC{fec.replace('/', '-')}.bin"
     clean = "".join(ch if ch.isascii() and (ch.isalnum() or ch in "-_") else "_" for ch in stem).strip("_") or "monoscopio"
     return clean[:47 - len(tail)] + tail
 
