@@ -1,0 +1,81 @@
+# PDX Beacon Studio - Linux x86-64 package (PyInstaller, one folder with ffmpeg inside), attached to the release.
+# Runs when a release is published, or by hand (Actions > Linux package > Run workflow) with the release tag.
+name: Linux package
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach the package to (e.g. v0.2.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: System libraries (Qt runtime, font)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxcb-cursor0 libxkbcommon-x11-0 libegl1 libgl1 fonts-dejavu-core
+
+      - name: Python packages
+        run: pip install -r requirements.txt pyinstaller
+
+      - name: Static ffmpeg with libx265
+        run: |
+          curl -fsSL -o ff.tar.xz https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz
+          mkdir ff && tar -xf ff.tar.xz -C ff --strip-components=1
+          ff/ffmpeg -hide_banner -encoders | grep -q libx265
+
+      - name: Build
+        run: |
+          W="$GITHUB_WORKSPACE"
+          cd tools
+          pyinstaller --noconfirm --clean --windowed --onedir --name PDX_Beacon_Studio \
+            --distpath "$W/dist" --workpath "$W/build" --specpath "$W/build" \
+            --paths "$W/tools" --paths "$W/tools/dvbs2" --paths "$W/tools/subtone" --paths "$W/tools/studio" \
+            --hidden-import make_es --hidden-import make_bg --hidden-import make_symbols --hidden-import encoder \
+            --hidden-import tele_core --hidden-import subtone --hidden-import i18n --hidden-import lang \
+            --hidden-import lang.en --hidden-import lang.it --hidden-import lang.de --hidden-import lang.fr \
+            --hidden-import lang.es --hidden-import lang.pt --hidden-import lang.nl --hidden-import lang.pl \
+            --hidden-import lang.cs --hidden-import lang.ru --hidden-import lang.ja --hidden-import lang.zh \
+            --add-data "$W/tools/dvbs2/ldpc_tables.json:." \
+            --add-data "$W/ff/ffmpeg:ffmpeg" --add-data "$W/ff/ffprobe:ffmpeg" \
+            --add-data "$W/ff/GPLv3.txt:ffmpeg" --add-data "$W/ff/readme.txt:ffmpeg" \
+            --add-data "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:fonts" \
+            --add-data "/usr/share/doc/fonts-dejavu-core/copyright:fonts" \
+            --exclude-module tkinter \
+            "$W/tools/studio/pdx_studio.py"
+          APP="$W/dist/PDX_Beacon_Studio"
+          chmod +x "$APP/_internal/ffmpeg/ffmpeg" "$APP/_internal/ffmpeg/ffprobe"
+          cp "$W"/LICENSE "$W"/THIRD_PARTY.md "$W"/CHANGELOG.md "$W"/README*.md "$APP/"
+
+      - name: Self-test of the package
+        run: |
+          QT_QPA_PLATFORM=offscreen dist/PDX_Beacon_Studio/PDX_Beacon_Studio --selftest st || true
+          cat st/selftest.txt
+          grep -q "SELFTEST OK" st/selftest.txt
+
+      - name: Archive and upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.event.release.tag_name || inputs.tag }}"
+          VER=$(sed -n 's/^APP_VERSION = "\(.*\)"/\1/p' tools/studio/pdx_studio.py)
+          NAME="PDX_Beacon_Studio_v${VER}_Linux_x86-64.tar.gz"
+          tar -C dist -czf "$NAME" PDX_Beacon_Studio
+          sha256sum "$NAME" | tee "$NAME.sha256"
+          gh release upload "$TAG" "$NAME" "$NAME.sha256" --clobber

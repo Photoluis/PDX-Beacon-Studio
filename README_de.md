@@ -4,18 +4,25 @@
 [Português](README_pt.md) · [Nederlands](README_nl.md) · [Polski](README_pl.md) · [Čeština](README_cs.md) ·
 [Русский](README_ru.md) · [日本語](README_ja.md) · [中文](README_zh.md)*
 
-**Vorabversion 0.1.1** · Windows-Programm für den [ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon)
+**Version 0.2.0** · Programm für Windows und Linux für den [ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon)
 · von IZ7PDX · GPL-3.0
 
 Macht aus jedem Video oder Bild ein Testbild `.bin` für die Bake und lädt es über WLAN oder USB auf die Platine,
 ohne Kommandozeile.
 
-> Die Bedienoberfläche ist vorerst **italienisch**: die italienischen Beschriftungen stehen unten *kursiv*. Dies
-> ist eine Vorabversion: Probleme bitte in den Issues melden.
+> Die Oberfläche gibt es in **12 Sprachen** (Menü oben rechts; beim ersten Start die Sprache des Systems). Die Bildschirmfotos unten zeigen die italienische Oberfläche: die italienischen Beschriftungen stehen *kursiv*.
+
+## Neu in 0.2.0
+
+- **Hochladen auf die microSD über WLAN** (empfohlen): mehrere Testbilder auf der Platine, im Dashboard in eine Abfolge gebracht. Erfordert die Bakenfirmware [v1.3.0](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon/releases) oder neuer.
+- Die `.bin` ist auf den TS-Multiplexer der v1.3.0 abgestimmt (keine Videoaussetzer von ~2 s mehr auf Live-Empfängern), der Name enthält minimale SR und FEC: `NAME_SR_Min_500kS_FEC1-2.bin`.
+- Freies Einblendfeld *Frequenza/SR/FEC ecc.* (z. B. `2375.000 MHz SR500 FEC1/2`), Reiter *Telecontrollo* (Subaudio-Töne für die Fernsteuerung der Bake).
+- **12 Sprachen** und ein **Linux**-Paket: `PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz` (entpacken, `PDX_Beacon_Studio/PDX_Beacon_Studio` starten; Qt braucht auf manchen Distributionen `libxcb-cursor0`).
+- Die Bake auf Firmware **v1.3.0** aktualisieren: mit älterer Firmware kann ein Testbild nahe an der TS-Kapazität auf Live-Empfängern stocken; dort über *Wi-Fi, memoria della scheda* oder USB hochladen.
 
 ## Herunterladen und starten
 
-1. `PDX_Beacon_Studio_v0.1.1-pre_Windows.zip` unter [Releases](../../releases) herunterladen.
+1. `PDX_Beacon_Studio_v0.2.0_Windows.zip` unter [Releases](../../releases) herunterladen.
 2. An beliebiger Stelle entpacken und `PDX_Beacon_Studio.exe` starten. ffmpeg ist enthalten: sonst nichts zu
    installieren.
 
@@ -90,10 +97,7 @@ und Standard-PiP-Hintergrund sind geschützt.
 
 ![Rückseite der Platine mit microSD-Steckplatz](docs/img/board_back_microsd.jpg)
 
-Auf der Rückseite der Platine sitzt ein microSD-Steckplatz. **Die Firmware der Bake nutzt ihn noch nicht**: die
-Testbilder liegen im internen Flash, mit Platz für ein eigenes Video (bis 3 MB) und ein eigenes Bild, daher ersetzt
-jeder Upload den vorherigen. Mehrere Videos auf der microSD und eine im Dashboard gewählte Abspielliste im Wechsel
-sind für eine künftige Firmware in Prüfung.
+**Ab Firmware v1.3.0 nutzt die Bake die microSD** (FAT32, Ordner `beacon`): bis zu 8 Testbilder mit je bis zu 4 MB, rotierend gesendet, eines pro Zyklus. Hochladen mit *microSD via Wi-Fi (consigliato)* im Reiter *Carica sul beacon* oder mit einem Kartenleser kopieren; im Dashboard anhaken und die Reihenfolge festlegen (*Monoscopio da trasmettere* = microSD-Abfolge). Der interne Flash fasst weiterhin ein eigenes Video (3 MB) und ein eigenes Bild.
 
 ## Aus den Quellen starten
 

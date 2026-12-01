@@ -4,18 +4,25 @@
 [Português](README_pt.md) · [Nederlands](README_nl.md) · [Polski](README_pl.md) · [Čeština](README_cs.md) ·
 [Русский](README_ru.md) · [日本語](README_ja.md) · [中文](README_zh.md)*
 
-**Versión preliminar 0.1.1** · Aplicación para Windows del [ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon)
+**Versión 0.2.0** · Aplicación para Windows y Linux del [ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon)
 · de IZ7PDX · GPL-3.0
 
 Convierte cualquier vídeo o imagen en una carta de ajuste `.bin` para la baliza y la carga en la placa por Wi-Fi o
 USB, sin línea de comandos.
 
-> Por ahora la interfaz está en **italiano**: las etiquetas italianas se citan abajo en *cursiva*. Es una versión
-> preliminar: por favor, informe de los problemas en Issues.
+> La interfaz está disponible en **12 idiomas** (menú arriba a la derecha; la primera vez sigue el idioma del sistema). Las capturas de abajo muestran la interfaz italiana: las etiquetas italianas se citan en *cursiva*.
+
+## Novedades de la 0.2.0
+
+- **Carga en la microSD por Wi-Fi** (recomendado): varias cartas de ajuste en la placa, puestas en lista desde el panel. Requiere el firmware de la baliza [v1.3.0](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon/releases) o posterior.
+- El `.bin` se dimensiona para el multiplexor TS de la v1.3.0 (se acabaron los cortes de vídeo de ~2 s en los receptores en directo) y su nombre lleva el SR y el FEC mínimos: `NOMBRE_SR_Min_500kS_FEC1-2.bin`.
+- Campo libre de sobreimpresión *Frequenza/SR/FEC ecc.* (p. ej. `2375.000 MHz SR500 FEC1/2`), pestaña *Telecontrollo* (tonos subaudio para el telecontrol de la baliza).
+- **12 idiomas** y un paquete **Linux**: `PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz` (descomprimir y ejecutar `PDX_Beacon_Studio/PDX_Beacon_Studio`; en algunas distribuciones Qt pide `libxcb-cursor0`).
+- Actualice la baliza al firmware **v1.3.0**: con firmware anterior una carta cercana a la capacidad del TS puede congelarse en los receptores en directo; ahí cargue por *Wi-Fi, memoria della scheda* o USB.
 
 ## Descargar y ejecutar
 
-1. Descargue `PDX_Beacon_Studio_v0.1.1-pre_Windows.zip` desde [Releases](../../releases).
+1. Descargue `PDX_Beacon_Studio_v0.2.0_Windows.zip` desde [Releases](../../releases).
 2. Descomprímalo donde quiera y ejecute `PDX_Beacon_Studio.exe`. ffmpeg está incluido: no hay que instalar nada más.
 
 Windows puede avisar de un editor desconocido (la aplicación no está firmada): *Más información → Ejecutar de
@@ -89,10 +96,7 @@ estándar y el fondo PiP estándar están protegidos.
 
 ![Parte trasera de la placa con la ranura microSD](docs/img/board_back_microsd.jpg)
 
-En la parte trasera de la placa hay una ranura microSD. **El firmware de la baliza aún no la usa**: las cartas
-están en la flash interna, con sitio para un vídeo personalizado (hasta 3 MB) y una imagen personalizada, así que
-cada carga sustituye a la anterior. Guardar varios vídeos en la microSD y elegir desde el panel una lista para
-transmitir en rotación se está estudiando para un futuro firmware.
+**Desde el firmware v1.3.0 la baliza usa la microSD** (FAT32, carpeta `beacon`): hasta 8 cartas de ajuste de hasta 4 MB cada una, transmitidas por turnos, una por ciclo. Se cargan con *microSD via Wi-Fi (consigliato)* en la pestaña *Carica sul beacon*, o se copian con un lector de tarjetas; en el panel se marcan y se fija el orden (*Monoscopio da trasmettere* = lista microSD). La flash interna conserva un vídeo (3 MB) y una imagen personalizados.
 
 ## Ejecutar desde el código fuente
 

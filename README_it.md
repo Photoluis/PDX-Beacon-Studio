@@ -4,17 +4,25 @@
 [Português](README_pt.md) · [Nederlands](README_nl.md) · [Polski](README_pl.md) · [Čeština](README_cs.md) ·
 [Русский](README_ru.md) · [日本語](README_ja.md) · [中文](README_zh.md)*
 
-**Pre-release 0.1.1** · App per Windows per l'[ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon)
+**Versione 0.2.0** · App per Windows e Linux per l' [ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon)
 · di IZ7PDX · GPL-3.0
 
 Trasforma qualsiasi video o immagine in un monoscopio `.bin` per il beacon e lo carica sulla scheda via Wi-Fi o
 USB, senza riga di comando.
 
-> È una pre-release: segnalate i problemi nelle Issues.
+> L'interfaccia è disponibile in **12 lingue** (menu in alto a destra; la prima volta segue la lingua del sistema). Le schermate qui sotto mostrano l'interfaccia italiana.
+
+## Novità della 0.2.0
+
+- **Caricamento sulla microSD via Wi-Fi** (consigliato): più monoscopi sulla scheda, messi in scaletta dalla dashboard. Serve il firmware del beacon [v1.3.0](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon/releases) o seguente.
+- Il `.bin` è dimensionato sul multiplexer TS della v1.3.0 (niente più blocchi di ~2 s del video sui ricevitori dal vivo) e il nome riporta SR e FEC minimi: `NOME_SR_Min_500kS_FEC1-2.bin`.
+- Campo libero in sovrimpressione *Frequenza/SR/FEC ecc.* (es. `2375.000 MHz SR500 FEC1/2`), scheda *Telecontrollo* (toni sub-audio per il telecontrollo del beacon).
+- **12 lingue** e pacchetto **Linux**: `PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz` (estrarre e avviare `PDX_Beacon_Studio/PDX_Beacon_Studio`; su alcune distribuzioni Qt chiede `libxcb-cursor0`).
+- Aggiornate il beacon al firmware **v1.3.0**: con i firmware precedenti un monoscopio vicino alla capacità del flusso può bloccarsi sui ricevitori dal vivo; lì usate il caricamento *Wi-Fi, memoria della scheda* o USB.
 
 ## Scaricare e avviare
 
-1. Scaricare `PDX_Beacon_Studio_v0.1.1-pre_Windows.zip` dalle [Release](../../releases).
+1. Scaricare `PDX_Beacon_Studio_v0.2.0_Windows.zip` dalle [Release](../../releases).
 2. Scompattarlo dove si vuole e avviare `PDX_Beacon_Studio.exe`. ffmpeg è incluso: non serve installare altro.
 
 Windows può avvisare che l'editore è sconosciuto (l'app non è firmata): *Ulteriori informazioni → Esegui comunque*.
@@ -86,10 +94,7 @@ monoscopio standard e lo sfondo standard del PiP sono protetti.
 
 ![Retro della scheda con la microSD](docs/img/board_back_microsd.jpg)
 
-Sul retro della scheda c'è l'alloggiamento per una microSD. **Il firmware del beacon non la usa ancora**: i
-monoscopi stanno nella flash interna della scheda, con posto per un video personalizzato (fino a 3 MB) e
-un'immagine personalizzata, quindi ogni caricamento sostituisce il precedente. Tenere più video sulla microSD e
-scegliere dalla dashboard una scaletta da trasmettere a rotazione è allo studio per un prossimo firmware.
+**Dal firmware v1.3.0 il beacon usa la microSD** (FAT32, cartella `beacon`): fino a 8 monoscopi da 4 MB l'uno, trasmessi a rotazione, uno per ciclo. Si caricano con *microSD via Wi-Fi (consigliato)* nella scheda *Carica sul beacon*, oppure si copiano con un lettore di schede; nella dashboard si spuntano e si mette l'ordine (*Monoscopio da trasmettere* = scaletta microSD). La flash interna conserva un video (3 MB) e un'immagine personalizzati.
 
 ## Avvio dai sorgenti
 

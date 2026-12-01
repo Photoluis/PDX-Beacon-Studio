@@ -4,18 +4,25 @@
 [Español](README_es.md) · [Português](README_pt.md) · [Nederlands](README_nl.md) · [Polski](README_pl.md) · Čeština ·
 [Русский](README_ru.md) · [日本語](README_ja.md) · [中文](README_zh.md)*
 
-**Předběžná verze 0.1.1** · Program pro Windows k [ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon)
+**Verze 0.2.0** · Program pro Windows a Linux k [ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon)
 · autor IZ7PDX · GPL-3.0
 
 Udělá z jakéhokoli videa nebo obrázku monoskop `.bin` pro maják a nahraje ho na desku přes Wi-Fi nebo USB, bez
 příkazového řádku.
 
-> Rozhraní je zatím **italsky**: italské popisky jsou níže uvedeny *kurzívou*. Jde o předběžnou verzi: problémy
-> prosím hlaste v Issues.
+> Rozhraní je k dispozici ve **12 jazycích** (nabídka vpravo nahoře; poprvé podle jazyka systému). Snímky níže ukazují italské rozhraní: italské popisky jsou uvedeny *kurzívou*.
+
+## Novinky ve verzi 0.2.0
+
+- **Nahrávání na microSD přes Wi-Fi** (doporučeno): více monoskopů na desce, seřazených v seznamu na ovládacím panelu. Vyžaduje firmware majáku [v1.3.0](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon/releases) nebo novější.
+- Soubor `.bin` je dimenzován pro multiplexer TS ve v1.3.0 (žádné ~2s výpadky obrazu v živých přijímačích) a jeho název nese minimální SR a FEC: `NAZEV_SR_Min_500kS_FEC1-2.bin`.
+- Volné pole titulku *Frequenza/SR/FEC ecc.* (např. `2375.000 MHz SR500 FEC1/2`), karta *Telecontrollo* (podzvukové tóny pro dálkové ovládání majáku).
+- **12 jazyků** a balíček pro **Linux**: `PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz` (rozbalit a spustit `PDX_Beacon_Studio/PDX_Beacon_Studio`; na některých distribucích Qt vyžaduje `libxcb-cursor0`).
+- Aktualizujte maják na firmware **v1.3.0**: se starším firmwarem může monoskop blízko kapacity TS v živých přijímačích zamrzat; tam nahrávejte přes *Wi-Fi, memoria della scheda* nebo USB.
 
 ## Stažení a spuštění
 
-1. Stáhněte `PDX_Beacon_Studio_v0.1.1-pre_Windows.zip` z [Releases](../../releases).
+1. Stáhněte `PDX_Beacon_Studio_v0.2.0_Windows.zip` z [Releases](../../releases).
 2. Rozbalte kamkoli a spusťte `PDX_Beacon_Studio.exe`. ffmpeg je přiložen: nic dalšího se neinstaluje.
 
 Windows může varovat před neznámým vydavatelem (program není podepsán): *Další informace → Přesto spustit*.
@@ -88,9 +95,7 @@ standardní pozadí PiP jsou chráněné.
 
 ![Zadní strana desky se slotem microSD](docs/img/board_back_microsd.jpg)
 
-Na zadní straně desky je slot microSD. **Firmware majáku ho zatím nepoužívá**: monoskopy jsou ve vnitřní paměti
-flash s místem pro jedno vlastní video (až 3 MB) a jeden vlastní obrázek, takže každé nahrání nahradí předchozí.
-Ukládání více videí na microSD a výběr seznamu vysílaného střídavě z panelu se zkoumá pro budoucí firmware.
+**Od firmwaru v1.3.0 maják používá microSD** (FAT32, složka `beacon`): až 8 monoskopů po nejvýše 4 MB, vysílaných postupně, jeden za cyklus. Nahrávají se volbou *microSD via Wi-Fi (consigliato)* na kartě *Carica sul beacon* nebo se kopírují čtečkou karet; na ovládacím panelu se zaškrtnou a nastaví se pořadí (*Monoscopio da trasmettere* = seznam microSD). Vnitřní flash dál uchová jedno vlastní video (3 MB) a jeden obrázek.
 
 ## Spuštění ze zdrojových kódů
 

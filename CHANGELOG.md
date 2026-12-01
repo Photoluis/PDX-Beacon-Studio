@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.0 — 2026-12-01
+
+For beacon firmware **v1.3.0** ("Full Release").
+- **microSD via Wi-Fi** (recommended upload): `.bin` test cards up to 4 MB go into the `beacon` folder of the board's
+  microSD; the beacon transmits them in rotation from a playlist set in the dashboard. *Wi-Fi, memoria della scheda*
+  (3 MB area) and USB (now marked as not recommended: ~5 KB/s) remain.
+- **Video sized for the v1.3.0 TS multiplexer** (`make_es.video_kbps` / `mux_need_bps`: target 90 % of the TS, automatic
+  re-encode above 94 %): no more late video and ~2 s freezes on live receivers. At 125 kS FEC 1/2 a 25 fps video with
+  audio no longer fits and the button stays disabled (use FEC 2/3 or higher).
+- File name with minimum SR and FEC: `NAME_SR_Min_<SR>kS_FEC<x-y>.bin` (at most 47 characters, microSD-safe).
+- Overlay field renamed **Frequency/SR/FEC etc.** (free text, 34 characters).
+- **Telecontrol** tab (sub-audio tone pairs CH00–CH20 for the beacon's remote control: WAV, MP4, test card, 21 .ts for
+  Pd4Pdx, check of any file).
+- **Interface in 12 languages** (EN IT DE FR ES PT NL PL CS RU JA ZH), chosen at the top right (the app restarts).
+- **Linux x86-64 package** (built by GitHub Actions, self-tested), files and folders opened in a cross-platform way,
+  DejaVu Sans for the overlay on Linux.
+- Tests: `test_i18n.py` (12 languages, same keys and placeholders), `test_tele_core.py`; the package self-test also
+  checks the languages.
+
 ## 0.1.1-pre — 2026-11-08
 
 **Fix — please update from 0.1.0-pre.**

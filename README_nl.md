@@ -4,18 +4,25 @@
 [Español](README_es.md) · [Português](README_pt.md) · Nederlands · [Polski](README_pl.md) · [Čeština](README_cs.md) ·
 [Русский](README_ru.md) · [日本語](README_ja.md) · [中文](README_zh.md)*
 
-**Voorlopige versie 0.1.1** · Windows-programma voor de [ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon)
+**Versie 0.2.0** · Programma voor Windows en Linux voor de [ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon)
 · door IZ7PDX · GPL-3.0
 
 Maakt van elke video of afbeelding een testbeeld `.bin` voor het baken en zet het via wifi of USB op de print,
 zonder opdrachtregel.
 
-> De bediening is voorlopig in het **Italiaans**: de Italiaanse opschriften staan hieronder *cursief*. Dit is een
-> voorlopige versie: meld problemen graag in de Issues.
+> De bediening is beschikbaar in **12 talen** (menu rechtsboven; de eerste keer de taal van het systeem). De schermafbeeldingen hieronder tonen de Italiaanse bediening: de Italiaanse opschriften staan *cursief*.
+
+## Nieuw in 0.2.0
+
+- **Uploaden naar de microSD via wifi** (aanbevolen): meerdere testbeelden op het bord, in een afspeellijst gezet vanuit het dashboard. Vereist bakenfirmware [v1.3.0](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon/releases) of nieuwer.
+- De `.bin` is afgestemd op de TS-multiplexer van v1.3.0 (geen video-onderbrekingen van ~2 s meer op live-ontvangers) en de naam bevat de minimale SR en FEC: `NAAM_SR_Min_500kS_FEC1-2.bin`.
+- Vrij tekstveld in beeld *Frequenza/SR/FEC ecc.* (bijv. `2375.000 MHz SR500 FEC1/2`), tabblad *Telecontrollo* (subaudiotonen voor de afstandsbediening van het baken).
+- **12 talen** en een **Linux**-pakket: `PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz` (uitpakken, `PDX_Beacon_Studio/PDX_Beacon_Studio` starten; op sommige distributies vraagt Qt `libxcb-cursor0`).
+- Werk het baken bij naar firmware **v1.3.0**: met oudere firmware kan een testbeeld dicht bij de TS-capaciteit haperen op live-ontvangers; upload daar via *Wi-Fi, memoria della scheda* of USB.
 
 ## Downloaden en starten
 
-1. Download `PDX_Beacon_Studio_v0.1.1-pre_Windows.zip` via [Releases](../../releases).
+1. Download `PDX_Beacon_Studio_v0.2.0_Windows.zip` via [Releases](../../releases).
 2. Pak het ergens uit en start `PDX_Beacon_Studio.exe`. ffmpeg zit erbij: verder niets te installeren.
 
 Windows kan waarschuwen voor een onbekende uitgever (het programma is niet ondertekend): *Meer info → Toch
@@ -89,10 +96,7 @@ testbeeld en de standaard PiP-achtergrond zijn beschermd.
 
 ![Achterkant van de print met de microSD-sleuf](docs/img/board_back_microsd.jpg)
 
-Op de achterkant van de print zit een microSD-sleuf. **De firmware van het baken gebruikt die nog niet**: de
-testbeelden staan in het interne flashgeheugen, met plaats voor één eigen video (tot 3 MB) en één eigen
-afbeelding, dus elke upload vervangt de vorige. Meerdere video's op de microSD bewaren en in het dashboard een
-afspeellijst kiezen die beurtelings wordt uitgezonden, wordt onderzocht voor een toekomstige firmware.
+**Vanaf firmware v1.3.0 gebruikt het baken de microSD** (FAT32, map `beacon`): tot 8 testbeelden van elk hoogstens 4 MB, beurtelings uitgezonden, één per cyclus. Uploaden met *microSD via Wi-Fi (consigliato)* op het tabblad *Carica sul beacon* of kopiëren met een kaartlezer; in het dashboard aanvinken en de volgorde bepalen (*Monoscopio da trasmettere* = microSD-afspeellijst). Het interne flashgeheugen bewaart nog een eigen video (3 MB) en een eigen afbeelding.
 
 ## Starten vanuit de broncode
 

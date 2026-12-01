@@ -1,8 +1,13 @@
 """PDX Beacon Studio (IZ7PDX, GPL-3.0) - app Windows per l'ESP32-S3-CAM_PDX DATV Beacon.
 
-Schede (fase A1):
+Schede:
   Monoscopio .bin   video o immagine -> monoscopio PDXES001 pronto da caricare, con stima dei 3 MB e anteprima
-  Carica sul beacon via Wi-Fi (dashboard) o USB (COM): stato della scheda, caricamento, cancellazione
+                    (facoltativo: toni di telecontrollo di un canale CH00-CH20 sommati all'audio)
+  Telecontrollo     toni sub-audio di un canale come WAV, MP4 per il trasmettitore o monoscopio .bin, con verifica
+                    automatica; verifica di qualsiasi file con il riconoscitore del beacon
+  Carica sul beacon microSD via Wi-Fi, Wi-Fi (dashboard) o USB (COM): stato della scheda, caricamento, cancellazione
+
+Interfaccia in 12 lingue (i18n.py, lang/*.py); la lingua si sceglie in alto a destra (riavvio automatico).
 
   python pdx_studio.py
 """
@@ -14,18 +19,22 @@ import tempfile
 import traceback
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QRunnable, Qt, QThreadPool, QTimer, QUrl, Signal
-from PySide6.QtGui import QColor, QFont, QIcon, QPalette, QPixmap
+from PySide6.QtCore import QLocale, QObject, QProcess, QRunnable, QSettings, Qt, QThreadPool, QTimer, QUrl, Signal
+from PySide6.QtGui import QColor, QDesktopServices, QFont, QIcon, QPalette, QPixmap
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox, QDialog, QFileDialog, QFormLayout,
                                QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMainWindow,
                                QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QRadioButton, QSizePolicy,
-                               QSlider, QTabWidget, QVBoxLayout, QWidget)
+                               QSlider, QDoubleSpinBox, QAbstractItemView, QHeaderView, QTableWidget, QTableWidgetItem,
+                               QTabWidget, QVBoxLayout, QWidget)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import i18n  # noqa: E402
 import studio_core as core  # noqa: E402
+import tele_core as tele  # noqa: E402
+from i18n import T, num  # noqa: E402
 
 APP_NAME = "PDX Beacon Studio"
-APP_VERSION = "0.1.1-pre"
+APP_VERSION = "0.2.0"
 ACCENT = "#36c2ff"
 WORK = Path(tempfile.gettempdir()) / "pdx_beacon_studio"
 
@@ -51,6 +60,8 @@ QLabel#ok {{ color: #5fd38d; font-weight: 600; }}
 QLabel#bad {{ color: #ff7a66; font-weight: 600; }}
 """
 
+ALL_FILES = ";;{all} (*)"
+
 
 def dark_palette() -> QPalette:
     p = QPalette()
@@ -60,6 +71,16 @@ def dark_palette() -> QPalette:
                     (QPalette.ToolTipBase, "#22303b"), (QPalette.ToolTipText, "#dfe7ee"), (QPalette.PlaceholderText, "#6d7c87")):
         p.setColor(role, QColor(c))
     return p
+
+
+def open_path(p) -> None:
+    """apre un file o una cartella con il programma del sistema (Windows, Linux, macOS)"""
+    QDesktopServices.openUrl(QUrl.fromLocalFile(str(p)))
+
+
+def flt(desc_key: str, patterns: str) -> str:
+    """filtro dei file per le finestre di scelta: descrizione tradotta + 'Tutti i file'"""
+    return f"{T(desc_key)} ({patterns})" + ALL_FILES.format(all=T("f_all"))
 
 
 # ------------------------------------------------------------------------------------------------- lavori in sottofondo
@@ -104,15 +125,15 @@ class Job(QRunnable):
 class PreviewDialog(QDialog):
     def __init__(self, mp4: Path, title: str, parent=None):
         super().__init__(parent)
-        self.setWindowTitle(f"Anteprima - {title}")
+        self.setWindowTitle(T("pv_title", name=title))
         self.resize(720, 480)
         lay = QVBoxLayout(self)
         try:
             from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
             from PySide6.QtMultimediaWidgets import QVideoWidget
         except ImportError:
-            lay.addWidget(QLabel("Riproduzione interna non disponibile: apro il lettore di Windows."))
-            os.startfile(str(mp4))  # noqa: S606
+            lay.addWidget(QLabel(T("pv_noplayer")))
+            open_path(mp4)
             return
         self.video = QVideoWidget()
         self.audio = QAudioOutput()
@@ -123,11 +144,11 @@ class PreviewDialog(QDialog):
         self.player.setSource(QUrl.fromLocalFile(str(mp4)))
         lay.addWidget(self.video, 1)
         row = QHBoxLayout()
-        note = QLabel("È il contenuto esatto del .bin, come lo trasmetterà il beacon (in loop).")
+        note = QLabel(T("pv_note"))
         note.setObjectName("hint")
         row.addWidget(note, 1)
-        ext = QPushButton("Apri nel lettore di Windows")
-        ext.clicked.connect(lambda: os.startfile(str(mp4)))  # noqa: S606
+        ext = QPushButton(T("pv_external"))
+        ext.clicked.connect(lambda: open_path(mp4))
         row.addWidget(ext)
         lay.addLayout(row)
         self.player.play()
@@ -144,7 +165,7 @@ class DropPreview(QLabel):
     dropped = Signal(str)
 
     def __init__(self):
-        super().__init__("Trascina qui un video o un'immagine\n(MP4, MOV, MKV, AVI, JPG, PNG…)\n\noppure usa «Apri file»")
+        super().__init__(T("m_drop"))
         self.setObjectName("preview")
         self.setAlignment(Qt.AlignCenter)
         self.setMinimumSize(480, 270)
@@ -194,26 +215,26 @@ class MonoscopeTab(QWidget):
         self.preview = DropPreview()
         self.preview.dropped.connect(self.open_source)
         left.addWidget(self.preview, 1)
-        self.src_label = QLabel("Nessuna sorgente: si userà il monoscopio standard (barre colorate).")
+        self.src_label = QLabel(T("m_nosource"))
         self.src_label.setObjectName("hint")
         self.src_label.setWordWrap(True)
         left.addWidget(self.src_label)
         srow = QHBoxLayout()
-        srow.addWidget(QLabel("Inizio"))
+        srow.addWidget(QLabel(T("m_start")))
         self.start = QSlider(Qt.Horizontal)
         self.start.setEnabled(False)
         self.start.valueChanged.connect(self._start_changed)
         srow.addWidget(self.start, 1)
-        self.start_lbl = QLabel("0,0 s")
+        self.start_lbl = QLabel(num(0.0, ".1f") + " s")
         self.start_lbl.setMinimumWidth(110)
         srow.addWidget(self.start_lbl)
         left.addLayout(srow)
         brow = QHBoxLayout()
-        b = QPushButton("Apri file…")
+        b = QPushButton(T("m_open"))
         b.clicked.connect(self._browse)
         brow.addWidget(b)
-        b = QPushButton("Monoscopio standard")
-        b.setToolTip("barre colorate HD, senza sorgente")
+        b = QPushButton(T("m_std"))
+        b.setToolTip(T("m_std_tip"))
         b.clicked.connect(self.clear_source)
         brow.addWidget(b)
         brow.addStretch(1)
@@ -222,32 +243,32 @@ class MonoscopeTab(QWidget):
 
         # --- destra: impostazioni
         right = QVBoxLayout()
-        g = QGroupBox("Video")
+        g = QGroupBox(T("m_g_video"))
         f = QFormLayout(g)
         self.loops = QComboBox()
         for n in range(1, 6):
-            self.loops.addItem(f"{core.LOOP_UNIT_S * n:.1f} s".replace(".", ","), n)
-        self.loops.setToolTip("durata del loop: multipli di 19,2 s, il giro non si vede e non si sente")
-        f.addRow("Durata del loop", self.loops)
+            self.loops.addItem(num(core.LOOP_UNIT_S * n, ".1f") + " s", n)
+        self.loops.setToolTip(T("m_loop_tip"))
+        f.addRow(T("m_loop"), self.loops)
         fr = QHBoxLayout()
-        self.fill = QRadioButton("Riempi (ritaglia)")
-        self.fitb = QRadioButton("Intero (bande nere)")
+        self.fill = QRadioButton(T("m_fill"))
+        self.fitb = QRadioButton(T("m_fit"))
         self.fill.setChecked(True)
         self.fit_group = QButtonGroup(self)
         for w in (self.fill, self.fitb):
             self.fit_group.addButton(w)
             fr.addWidget(w)
-        f.addRow("Inquadratura 16:9", fr)
+        f.addRow(T("m_frame"), fr)
         right.addWidget(g)
 
-        g = QGroupBox("Audio")
+        g = QGroupBox(T("m_g_audio"))
         f = QFormLayout(g)
         self.audio = QComboBox()
-        self.audio.addItem("Tono 1 kHz del beacon", "tone")
-        self.audio.addItem("Audio del video", "source")
-        self.audio.addItem("File audio…", "file")
+        self.audio.addItem(T("m_a_tone"), "tone")
+        self.audio.addItem(T("m_a_source"), "source")
+        self.audio.addItem(T("m_a_file"), "file")
         self.audio.currentIndexChanged.connect(self._audio_changed)
-        f.addRow("Sorgente", self.audio)
+        f.addRow(T("m_a_src"), self.audio)
         self.audio_file_lbl = QLabel("")
         self.audio_file_lbl.setObjectName("hint")
         f.addRow("", self.audio_file_lbl)
@@ -255,43 +276,50 @@ class MonoscopeTab(QWidget):
         self.akbps = QComboBox()
         for k in (32, 40, 48, 56, 64):
             self.akbps.addItem(f"{k} kbit/s", k)
-        self.akbps.setToolTip("più qualità all'audio = meno bitrate al video")
-        f.addRow("Qualità", self.akbps)
+        self.akbps.setToolTip(T("m_aq_tip"))
+        f.addRow(T("m_aq"), self.akbps)
+        self.tele_ch = QComboBox()
+        self.tele_ch.addItem(T("m_tele_none"), None)
+        for ch in range(tele.N_CH):
+            self.tele_ch.addItem(tele.ch_label(ch), ch)
+        self.tele_ch.setToolTip(T("m_tele_tip"))
+        self.tele_level = tele.LEVEL_DEFAULT
+        f.addRow(T("tab_tele"), self.tele_ch)
         right.addWidget(g)
 
-        g = QGroupBox("Trasmissione")
+        g = QGroupBox(T("m_g_tx"))
         f = QFormLayout(g)
         self.sr = QComboBox()
         for sr in core.SR_CHOICES:
             self.sr.addItem(f"{sr // 1000} kS", sr)
         self.sr.setCurrentIndex(core.SR_CHOICES.index(333000))
-        self.sr.setToolTip("lo SR PIÙ BASSO con cui trasmetterai questo monoscopio")
-        f.addRow("SR minimo", self.sr)
+        self.sr.setToolTip(T("m_sr_tip"))
+        f.addRow(T("m_sr"), self.sr)
         self.fec = QComboBox()
         for fec in core.FEC_CHOICES:
             self.fec.addItem(fec, fec)
-        self.fec.setToolTip("il FEC PIÙ ROBUSTO con cui trasmetterai (1/2 = va bene con tutti)")
-        f.addRow("FEC più robusto", self.fec)
+        self.fec.setToolTip(T("m_fec_tip"))
+        f.addRow(T("m_fec"), self.fec)
         right.addWidget(g)
 
-        g = QGroupBox("Scritte")
+        g = QGroupBox(T("m_g_text"))
         f = QFormLayout(g)
-        self.text = QCheckBox("QRZ e frequenza nell'immagine")
+        self.text = QCheckBox(T("m_text"))
         f.addRow(self.text)
         self.callsign = QLineEdit()
-        self.callsign.setPlaceholderText("es. IZ7PDX/B")
-        f.addRow("QRZ", self.callsign)
+        self.callsign.setPlaceholderText(T("m_call_ph"))
+        f.addRow(T("qrz"), self.callsign)
         self.freq = QLineEdit()
-        self.freq.setPlaceholderText("es. 2375.000 MHz SR333 FEC1/2 (facoltativo)")
+        self.freq.setPlaceholderText(T("m_freq_ph"))
         self.freq.setMaxLength(34)
-        f.addRow("Frequenza/SR/FEC ecc.", self.freq)
-        self.band = QCheckBox("Fascia in basso con contatore dei fotogrammi")
+        f.addRow(T("m_freq"), self.freq)
+        self.band = QCheckBox(T("m_band"))
         f.addRow(self.band)
         self.text.toggled.connect(self._text_toggled)
         self._text_toggled(False)
         right.addWidget(g)
 
-        g = QGroupBox("Stima")
+        g = QGroupBox(T("m_g_est"))
         v = QVBoxLayout(g)
         self.gauge = QProgressBar()
         self.gauge.setRange(0, 1000)
@@ -301,7 +329,7 @@ class MonoscopeTab(QWidget):
         v.addWidget(self.est_lbl)
         right.addWidget(g)
 
-        self.make_btn = QPushButton("Crea monoscopio .bin")
+        self.make_btn = QPushButton(T("m_make"))
         self.make_btn.setObjectName("primary")
         self.make_btn.clicked.connect(self.make_bin)
         right.addWidget(self.make_btn)
@@ -313,12 +341,12 @@ class MonoscopeTab(QWidget):
         self.result.setWordWrap(True)
         right.addWidget(self.result)
         rrow = QHBoxLayout()
-        self.prev_btn = QPushButton("Anteprima")
+        self.prev_btn = QPushButton(T("m_preview"))
         self.prev_btn.clicked.connect(self.preview_bin)
-        self.up_btn = QPushButton("Carica sul beacon →")
+        self.up_btn = QPushButton(T("m_to_upload"))
         self.up_btn.clicked.connect(lambda: self.last_bin and self.to_upload.emit(str(self.last_bin)))
-        self.folder_btn = QPushButton("Apri cartella")
-        self.folder_btn.clicked.connect(lambda: self.last_bin and os.startfile(str(self.last_bin.parent)))  # noqa: S606
+        self.folder_btn = QPushButton(T("open_folder"))
+        self.folder_btn.clicked.connect(lambda: self.last_bin and open_path(self.last_bin.parent))
         for w in (self.prev_btn, self.up_btn, self.folder_btn):
             w.setEnabled(False)
             rrow.addWidget(w)
@@ -341,8 +369,9 @@ class MonoscopeTab(QWidget):
 
     # --- sorgente
     def _browse(self):
-        p, _ = QFileDialog.getOpenFileName(self, "Scegli un video o un'immagine", "",
-                                           "Video e immagini (*.mp4 *.mov *.mkv *.avi *.m4v *.webm *.ts *.mpg *.jpg *.jpeg *.png *.bmp *.gif *.webp);;Tutti i file (*)")
+        p, _ = QFileDialog.getOpenFileName(self, T("m_pick"), "",
+                                           flt("f_media", "*.mp4 *.mov *.mkv *.avi *.m4v *.webm *.ts *.mpg *.jpg *.jpeg "
+                                                          "*.png *.bmp *.gif *.webp"))
         if p:
             self.open_source(p)
 
@@ -350,7 +379,7 @@ class MonoscopeTab(QWidget):
         try:
             self.info = core.probe(path)
         except Exception as e:  # noqa: BLE001
-            QMessageBox.warning(self, APP_NAME, f"Non riesco a leggere il file:\n{e}")
+            QMessageBox.warning(self, APP_NAME, T("m_cant_read", err=e))
             return
         self.src_label.setText(f"{Path(path).name}: {self.info.describe()}")
         self.src_label.setObjectName("")
@@ -366,8 +395,8 @@ class MonoscopeTab(QWidget):
         self.info = None
         self.preview.setPixmap(QPixmap())
         self.preview._pix = None
-        self.preview.setText("Monoscopio standard: barre colorate HD 640x360\n\nTrascina qui un video o un'immagine per cambiarlo")
-        self.src_label.setText("Nessuna sorgente: si userà il monoscopio standard (barre colorate).")
+        self.preview.setText(T("m_std_preview"))
+        self.src_label.setText(T("m_nosource"))
         self.audio.model().item(1).setEnabled(False)
         if self.audio.currentData() == "source":
             self.audio.setCurrentIndex(0)
@@ -376,22 +405,22 @@ class MonoscopeTab(QWidget):
     def _update_start_range(self):
         if not self.info or self.info.is_image:
             self.start.setEnabled(False)
-            self.start_lbl.setText("immagine fissa" if self.info else "")
+            self.start_lbl.setText(T("m_still") if self.info else "")
             return
         loop_s = core.LOOP_UNIT_S * self.loops.currentData()
         span = max(0.0, self.info.duration - loop_s)
         self.start.setEnabled(span > 0.05)
         self.start.setRange(0, int(span * 10))
         if self.info.duration < loop_s:
-            self.start_lbl.setText("video ripetuto")
-            self.start_lbl.setToolTip(f"il video ({self.info.duration:.1f} s) è più corto del loop: viene ripetuto")
+            self.start_lbl.setText(T("m_repeated"))
+            self.start_lbl.setToolTip(T("m_repeated_tip", s=num(self.info.duration, ".1f")))
         else:
             self._start_changed(self.start.value())
 
     def _start_changed(self, v: int):
         if self.info and not self.info.is_image:
             loop_s = core.LOOP_UNIT_S * self.loops.currentData()
-            self.start_lbl.setText(f"{v / 10:.1f} – {v / 10 + loop_s:.1f} s".replace(".", ","))
+            self.start_lbl.setText(f"{num(v / 10, '.1f')} – {num(v / 10 + loop_s, '.1f')} s")
             self._thumb_timer.start()
 
     def _load_thumb(self):
@@ -406,10 +435,11 @@ class MonoscopeTab(QWidget):
 
     def _audio_changed(self):
         if self.audio.currentData() == "file":
-            p, _ = QFileDialog.getOpenFileName(self, "Scegli un file audio", "", "Audio (*.wav *.mp3 *.m4a *.aac *.flac *.ogg);;Tutti i file (*)")
+            p, _ = QFileDialog.getOpenFileName(self, T("m_pick_audio"), "",
+                                               flt("f_audio", "*.wav *.mp3 *.m4a *.aac *.flac *.ogg"))
             if p:
                 self.audio_file = Path(p)
-                self.audio_file_lbl.setText(Path(p).name + "  (ripetuto se più corto del loop)")
+                self.audio_file_lbl.setText(Path(p).name + "  " + T("m_audio_rep"))
             else:
                 self.audio.setCurrentIndex(0)
                 return
@@ -425,29 +455,28 @@ class MonoscopeTab(QWidget):
         e = core.estimate(self.sr.currentData(), self.fec.currentData(), self.loops.currentData(), self.akbps.currentData())
         frac = e.bytes_est / core.USER_MAX
         self.gauge.setValue(min(1000, int(frac * 1000)))
-        self.gauge.setFormat(f"circa {e.bytes_est / 1048576:.2f} MB su 3 MB ({frac * 100:.0f}%)".replace(".", ","))
+        self.gauge.setFormat(T("m_gauge", mb=num(e.bytes_est / 1048576, ".2f"), pct=f"{frac * 100:.0f}"))
         self.gauge.setObjectName("over" if frac > 1 else "")
         self.gauge.style().unpolish(self.gauge)
         self.gauge.style().polish(self.gauge)
-        txt = (f"TS {e.ts_bps / 1000:.0f} kbit/s → video <b>{e.video_k} kbit/s</b>, audio {e.audio_k} kbit/s, "
-               f"loop {e.loop_s:.1f} s.").replace(".", ",")
+        txt = T("m_est", ts=f"{e.ts_bps / 1000:.0f}", v=e.video_k, a=e.audio_k, loop=num(e.loop_s, ".1f"))
+        red, yellow = "<br><span style='color:#ff7a66'>{}</span>", "<br><span style='color:#e0a020'>{}</span>"
         if e.video_k < 40:
-            txt += "<br><span style='color:#ff7a66'>Troppo poco bitrate per il video: alzare lo SR o abbassare l'audio.</span>"
+            txt += red.format(T("m_est_low"))
         elif not e.fits:
-            txt += "<br><span style='color:#ff7a66'>Non entra nei 3 MB: ridurre la durata del loop.</span>"
+            txt += red.format(T("m_est_big"))
         elif e.borderline:
-            txt += ("<br><span style='color:#e0a020'>Al limite dei 3 MB: si può provare, la dimensione vera viene "
-                    "controllata alla fine.</span>")
+            txt += yellow.format(T("m_est_border"))
         elif e.video_k < 120:
-            txt += "<br><span style='color:#e0a020'>Bitrate basso: meglio immagini semplici e poco movimento.</span>"
+            txt += yellow.format(T("m_est_lowish"))
         self.est_lbl.setText(txt)
         self.make_btn.setEnabled(e.fits and not self.busy)
 
     # --- creazione
     def make_bin(self):
-        stem = self.info.path.stem if self.info else "monoscopio_std"
+        stem = self.info.path.stem if self.info else "monoscope_std"
         default = str(Path.home() / "Documents" / core.bin_file_name(stem, self.sr.currentData(), self.fec.currentData()))
-        out, _ = QFileDialog.getSaveFileName(self, "Salva il monoscopio", default, "Monoscopio beacon (*.bin)")
+        out, _ = QFileDialog.getSaveFileName(self, T("m_save"), default, f"{T('f_bin')} (*.bin)")
         if not out:
             return
         o = core.BinOptions(source=self.info.path if self.info else None, out=Path(out),
@@ -456,10 +485,19 @@ class MonoscopeTab(QWidget):
                             audio=self.audio.currentData(), audio_file=self.audio_file, audio_k=self.akbps.currentData(),
                             sr=self.sr.currentData(), fec=self.fec.currentData(), text=self.text.isChecked(),
                             band=self.band.isChecked(), callsign=self.callsign.text().strip(),
-                            label_freq=self.freq.text().strip())
+                            label_freq=self.freq.text().strip(), tele_ch=self.tele_ch.currentData(),
+                            tele_level=self.tele_level)
         self.log.clear()
         self._set_busy(True)
-        job = Job(lambda log, prog: (core.build_bin(o, log), core.read_bin(o.out))[1])
+
+        def fn(log, prog):
+            core.build_bin(o, log)
+            if o.tele_ch is not None:
+                log(T("t_verifying"))
+                v = tele.verify_file(o.out, o.tele_ch)
+                log(("OK: " if v.ok else T("warn") + ": ") + v.summary())
+            return core.read_bin(o.out)
+        job = Job(fn)
         job.s.log.connect(self.log.appendPlainText)
         job.s.done.connect(self._made)
         job.s.error.connect(self._failed)
@@ -481,28 +519,319 @@ class MonoscopeTab(QWidget):
         self.result.setObjectName("ok" if info.size <= core.USER_MAX else "bad")
         self.result.style().unpolish(self.result)
         self.result.style().polish(self.result)
-        self.result.setText(f"Fatto: {info.path.name}\n{info.describe()}")
+        ch = self.tele_ch.currentData()
+        extra = "\n" + T("m_done_tele", ch=tele.ch_name(ch)) if ch is not None else ""
+        self.result.setText(T("done", name=info.path.name) + f"\n{info.describe()}{extra}")
         for w in (self.prev_btn, self.up_btn, self.folder_btn):
             w.setEnabled(True)
 
     def _failed(self, msg: str):
         self._set_busy(False)
         self.update_estimate()
-        self.log.appendPlainText("ERRORE: " + msg)
-        QMessageBox.critical(self, APP_NAME, f"Il monoscopio non è stato creato:\n\n{msg}")
+        self.log.appendPlainText(T("error") + ": " + msg)
+        QMessageBox.critical(self, APP_NAME, T("m_not_made", err=msg))
+
+    def set_tele(self, ch: int | None, level: float):
+        self.tele_level = level
+        self.tele_ch.setCurrentIndex(0 if ch is None else ch + 1)
 
     def preview_bin(self):
         if not self.last_bin:
             return
         WORK.mkdir(parents=True, exist_ok=True)
-        mp4 = WORK / (self.last_bin.stem + "_anteprima.mp4")
+        mp4 = WORK / (self.last_bin.stem + "_preview.mp4")
         job = Job(lambda log, prog: core.bin_to_mp4(self.last_bin, mp4))
         job.s.done.connect(lambda p: PreviewDialog(Path(p), self.last_bin.name, self).exec())
         job.s.error.connect(lambda m: QMessageBox.warning(self, APP_NAME, m))
         self.pool.start(job)
 
 
-# ------------------------------------------------------------------------------------------------- scheda 2: caricamento
+# ------------------------------------------------------------------------------------------------- scheda: telecontrollo
+
+class TeleTab(QWidget):
+    """toni sub-audio di un canale: WAV, MP4 per il trasmettitore, monoscopio .bin (scheda Monoscopio); verifica"""
+    to_monoscope = Signal(int, float)
+
+    def __init__(self, pool: QThreadPool):
+        super().__init__()
+        self.pool = pool
+        self.busy = False
+        self.video: Path | None = None
+        self.last: Path | None = None
+        root = QHBoxLayout(self)
+
+        # --- sinistra: tabella dei canali
+        left = QVBoxLayout()
+        g = QGroupBox(T("t_g_channels"))
+        v = QVBoxLayout(g)
+        self.table = QTableWidget(tele.N_CH, 4)
+        self.table.setHorizontalHeaderLabels([T("t_channel"), T("t_tone1"), T("t_tone2"), T("t_function")])
+        self.table.verticalHeader().hide()
+        self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.table.setSelectionMode(QAbstractItemView.SingleSelection)
+        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        for ch in range(tele.N_CH):
+            f1, f2 = tele.st.channel_tones(ch)
+            vals = (tele.ch_name(ch), f"{num(f1, '.1f')} Hz", f"{num(f2, '.1f')} Hz",
+                    T("t_fn_test") if ch == 0 else T("t_fn_dash"))
+            for c, t in enumerate(vals):
+                it = QTableWidgetItem(t)
+                if c < 3:
+                    it.setTextAlignment(Qt.AlignCenter)
+                self.table.setItem(ch, c, it)
+        h = self.table.horizontalHeader()
+        for c in range(3):
+            h.setSectionResizeMode(c, QHeaderView.ResizeToContents)
+        h.setSectionResizeMode(3, QHeaderView.Stretch)
+        self.table.itemSelectionChanged.connect(self._row_changed)
+        v.addWidget(self.table)
+        note = QLabel(T("t_note"))
+        note.setObjectName("hint")
+        note.setWordWrap(True)
+        v.addWidget(note)
+        left.addWidget(g)
+        root.addLayout(left, 3)
+
+        # --- destra: produzione e verifica
+        right = QVBoxLayout()
+        g = QGroupBox(T("t_g_tones"))
+        f = QFormLayout(g)
+        self.ch = QComboBox()
+        for ch in range(tele.N_CH):
+            self.ch.addItem(tele.ch_label(ch), ch)
+        self.ch.currentIndexChanged.connect(self._ch_changed)
+        f.addRow(T("t_channel"), self.ch)
+        self.level = QDoubleSpinBox()
+        self.level.setRange(*tele.LEVEL_RANGE)
+        self.level.setSingleStep(1.0)
+        self.level.setDecimals(0)
+        self.level.setSuffix(" " + T("t_dbfs_tone"))
+        self.level.setValue(tele.LEVEL_DEFAULT)
+        self.level.setToolTip(T("t_level_tip"))
+        f.addRow(T("t_level"), self.level)
+        self.clean = QCheckBox(T("t_clean"))
+        self.clean.setChecked(True)
+        self.clean.setToolTip(T("t_clean_tip"))
+        f.addRow(self.clean)
+        right.addWidget(g)
+
+        g = QGroupBox(T("t_g_out"))
+        f = QFormLayout(g)
+        self.kind = QComboBox()
+        self.kind.addItem(T("t_k_wav"), "wav")
+        self.kind.addItem(T("t_k_card"), "card")
+        self.kind.addItem(T("t_k_video"), "video")
+        self.kind.addItem(T("t_k_bin"), "bin")
+        self.kind.addItem(T("t_k_pd4set"), "pd4set")
+        self.kind.currentIndexChanged.connect(self._kind_changed)
+        f.addRow(T("t_type"), self.kind)
+        self.secs = QComboBox()
+        for s in (10, 20, 60, 120):
+            self.secs.addItem(f"{s} s", s)
+        self.secs.setCurrentIndex(1)
+        self.secs.setToolTip(T("t_secs_tip"))
+        f.addRow(T("t_secs"), self.secs)
+        self.callsign = QLineEdit()
+        self.callsign.setPlaceholderText(T("t_call_ph"))
+        f.addRow(T("qrz"), self.callsign)
+        vrow = QHBoxLayout()
+        self.video_lbl = QLabel(T("t_novideo"))
+        self.video_lbl.setObjectName("hint")
+        vrow.addWidget(self.video_lbl, 1)
+        self.video_btn = QPushButton(T("t_pick_video_btn"))
+        self.video_btn.clicked.connect(self._pick_video)
+        vrow.addWidget(self.video_btn)
+        f.addRow(T("m_g_video"), vrow)
+        right.addWidget(g)
+
+        self.make_btn = QPushButton(T("t_make"))
+        self.make_btn.setObjectName("primary")
+        self.make_btn.clicked.connect(self.make)
+        right.addWidget(self.make_btn)
+        self.busy_bar = QProgressBar()
+        self.busy_bar.setRange(0, 0)
+        self.busy_bar.hide()
+        right.addWidget(self.busy_bar)
+        self.result = QLabel("")
+        self.result.setWordWrap(True)
+        right.addWidget(self.result)
+        rrow = QHBoxLayout()
+        self.play_btn = QPushButton(T("t_play"))
+        self.play_btn.clicked.connect(lambda: self.last and open_path(self.last))
+        self.folder_btn = QPushButton(T("open_folder"))
+        self.folder_btn.clicked.connect(lambda: self.last and open_path(self.last.parent))
+        for w in (self.play_btn, self.folder_btn):
+            w.setEnabled(False)
+            rrow.addWidget(w)
+        right.addLayout(rrow)
+
+        g = QGroupBox(T("t_g_verify"))
+        v = QVBoxLayout(g)
+        lbl = QLabel(T("t_verify_note"))
+        lbl.setObjectName("hint")
+        lbl.setWordWrap(True)
+        v.addWidget(lbl)
+        self.verify_btn = QPushButton(T("t_verify_btn"))
+        self.verify_btn.clicked.connect(self.verify_pick)
+        v.addWidget(self.verify_btn)
+        right.addWidget(g)
+
+        self.log = QPlainTextEdit()
+        self.log.setReadOnly(True)
+        self.log.setMinimumHeight(120)
+        right.addWidget(self.log, 1)
+        wrap = QWidget()
+        wrap.setLayout(right)
+        wrap.setMaximumWidth(480)
+        root.addWidget(wrap, 2)
+        self.table.selectRow(0)
+        self._kind_changed()
+
+    # --- scelte
+    def _row_changed(self):
+        rows = self.table.selectionModel().selectedRows()
+        if rows and rows[0].row() != self.ch.currentIndex():
+            self.ch.setCurrentIndex(rows[0].row())
+
+    def _ch_changed(self, i: int):
+        rows = self.table.selectionModel().selectedRows()
+        if not rows or rows[0].row() != i:
+            self.table.selectRow(i)
+
+    def _kind_changed(self):
+        k = self.kind.currentData()
+        self.secs.setEnabled(k in ("wav", "card"))
+        self.callsign.setEnabled(k in ("card", "pd4set"))
+        self.video_btn.setEnabled(k == "video")
+        self.clean.setEnabled(k in ("video", "bin"))
+        self.make_btn.setText(T("t_go_mono") if k == "bin" else T("t_make21") if k == "pd4set" else T("t_make"))
+
+    def _pick_video(self):
+        p, _ = QFileDialog.getOpenFileName(self, T("t_pick_video"), "",
+                                           flt("f_video", "*.mp4 *.mov *.mkv *.avi *.m4v *.ts *.mpg"))
+        if p:
+            self.video = Path(p)
+            self.video_lbl.setText(self.video.name)
+
+    def _set_busy(self, on: bool):
+        self.busy = on
+        self.busy_bar.setVisible(on)
+        for w in (self.make_btn, self.verify_btn):
+            w.setEnabled(not on)
+        if on:
+            self.result.setText("")
+            for w in (self.play_btn, self.folder_btn):
+                w.setEnabled(False)
+
+    def _show(self, v: tele.Verify, made: Path | None):
+        self._set_busy(False)
+        for t, r in v.windows:
+            if r.channel is None:
+                self.log.appendPlainText(f"{t:6.1f} s  —     {r.reason}")
+            else:
+                i, j = tele.st.CHANNELS[r.channel]
+                self.log.appendPlainText(f"{t:6.1f} s  {tele.ch_name(r.channel)}  S/N {r.snr_db[i]:4.0f} / "
+                                         f"{r.snr_db[j]:4.0f} dB  {T('t_level').lower()} {r.level_dbfs[i]:5.1f} dBFS")
+        self.result.setObjectName("ok" if v.ok else "bad")
+        self.result.style().unpolish(self.result)
+        self.result.style().polish(self.result)
+        head = T("done", name=made.name) + "\n" if made else f"{v.path.name}\n"
+        self.result.setText(head + ("✔ " if v.ok else "✘ ") + v.summary())
+        if made:
+            self.last = made
+            for w in (self.play_btn, self.folder_btn):
+                w.setEnabled(True)
+
+    def _failed(self, msg: str):
+        self._set_busy(False)
+        self.log.appendPlainText(T("error") + ": " + msg)
+        QMessageBox.critical(self, APP_NAME, msg)
+
+    # --- azioni
+    def make(self):
+        ch, level, k = self.ch.currentData(), self.level.value(), self.kind.currentData()
+        if k == "bin":
+            self.to_monoscope.emit(ch, level)
+            return
+        if k == "pd4set":
+            self.make_pd4set(level)
+            return
+        if k == "video" and not self.video:
+            QMessageBox.information(self, APP_NAME, T("t_video_first"))
+            return
+        name = {"wav": f"telecontrol_{tele.ch_name(ch)}.wav", "card": f"telecontrol_{tele.ch_name(ch)}.mp4",
+                "video": f"{self.video.stem if self.video else ''}_{tele.ch_name(ch)}.mp4"}[k]
+        ff = f"{T('f_wav')} (*.wav)" if k == "wav" else f"{T('f_mp4')} (*.mp4)"
+        out, _ = QFileDialog.getSaveFileName(self, T("save"), str(Path.home() / "Documents" / name), ff)
+        if not out:
+            return
+        out_p, secs, call, clean, video = Path(out), self.secs.currentData(), self.callsign.text().strip(), \
+            self.clean.isChecked(), self.video
+
+        def fn(log, prog):
+            if k == "wav":
+                tele.make_wav(ch, out_p, secs, level)
+            elif k == "card":
+                tele.make_card_mp4(ch, out_p, secs, level, call)
+            else:
+                tele.make_video_mp4(video, ch, out_p, level, clean)
+            log(T("t_verifying"))
+            return tele.verify_file(out_p, ch)
+        self.log.clear()
+        self.log.appendPlainText(f"{tele.ch_label(ch)}, {level:.0f} {T('t_dbfs_tone')} → {out_p.name}")
+        self._run(fn, out_p)
+
+    def make_pd4set(self, level: float):
+        """i 21 cartelli CH00-CH20 in .ts per la sorgente MEDIA del Pd4Pdx (trasmessi in copia, in loop)"""
+        d = QFileDialog.getExistingDirectory(self, T("t_pd4_folder"), str(Path.home() / "Documents"))
+        if not d:
+            return
+        outdir = Path(d) / "PDX_TELE_Pd4Pdx"
+        call = self.callsign.text().strip()
+
+        def fn(log, prog):
+            return tele.make_pd4pdx_set(outdir, call, level, log=log)
+
+        def done(items):
+            self._set_busy(False)
+            bad = [it for it in items if not it.ok]
+            kb = max(it.kbps for it in items)
+            self.result.setObjectName("bad" if bad else "ok")
+            self.result.style().unpolish(self.result)
+            self.result.style().polish(self.result)
+            self.result.setText(
+                T("t_pd4_done", n=len(items), dir=outdir.name) + "\n" +
+                ("✘ " + T("t_pd4_bad", n=len(bad), list=", ".join(tele.ch_name(it.ch) for it in bad)) if bad else
+                 "✔ " + T("t_pd4_ok", kb=f"{kb:.0f}", max=tele.PD4PDX_MAX_KBPS)) +
+                "\n" + T("t_pd4_copy"))
+            self.last = items[0].path if items else None
+            self.folder_btn.setEnabled(bool(items))
+            self.play_btn.setEnabled(bool(items))
+
+        self.log.clear()
+        self.log.appendPlainText(T("t_pd4_log", lvl=f"{level:.0f}", dir=outdir))
+        self._run(fn, None, done)
+
+    def verify_pick(self):
+        p, _ = QFileDialog.getOpenFileName(self, T("t_verify_pick"), "",
+                                           flt("f_verify", "*.wav *.mp3 *.m4a *.mp4 *.mov *.mkv *.ts *.bin"))
+        if not p:
+            return
+        path = Path(p)
+        self.log.clear()
+        self.log.appendPlainText(T("t_verifying_file", name=path.name))
+        self._run(lambda log, prog: tele.verify_file(path), None)
+
+    def _run(self, fn, made: Path | None, done=None):
+        self._set_busy(True)
+        job = Job(fn)
+        job.s.log.connect(self.log.appendPlainText)
+        job.s.done.connect(done if done is not None else (lambda v: self._show(v, made)))
+        job.s.error.connect(self._failed)
+        self.pool.start(job)
+
+
+# ------------------------------------------------------------------------------------------------- scheda: caricamento
 
 class UploadTab(QWidget):
     def __init__(self, pool: QThreadPool):
@@ -512,15 +841,15 @@ class UploadTab(QWidget):
         root = QHBoxLayout(self)
 
         left = QVBoxLayout()
-        g = QGroupBox("Collegamento con il beacon")
+        g = QGroupBox(T("u_g_link"))
         grid = QGridLayout(g)
-        self.via_sd = QRadioButton("microSD via Wi-Fi (consigliato)")
-        self.via_wifi = QRadioButton("Wi-Fi, memoria della scheda")
-        self.via_usb = QRadioButton("USB (porta COM) — sconsigliato")
+        self.via_sd = QRadioButton(T("u_via_sd"))
+        self.via_wifi = QRadioButton(T("u_via_wifi"))
+        self.via_usb = QRadioButton(T("u_via_usb"))
         self.via_sd.setChecked(True)
         self.host = QLineEdit(core.DEFAULT_HOST)
         self.host.setMaximumWidth(160)
-        self.host.setToolTip("192.168.4.1 con l'hotspot del beacon, oppure l'indirizzo sulla rete fissa")
+        self.host.setToolTip(T("u_host_tip"))
         grid.addWidget(self.via_sd, 0, 0)
         grid.addWidget(self.host, 0, 1, 2, 1)
         grid.addWidget(self.via_wifi, 1, 0)
@@ -528,39 +857,34 @@ class UploadTab(QWidget):
         self.port = QComboBox()
         self.port.setMinimumWidth(240)
         grid.addWidget(self.port, 2, 1)
-        rb = QPushButton("Aggiorna porte")
+        rb = QPushButton(T("u_ports"))
         rb.clicked.connect(self.refresh_ports)
         grid.addWidget(rb, 2, 2)
-        hint = QLabel("<b>microSD</b>: più monoscopi .bin sulla scheda (fino a 4 MB l'uno), scelti e messi in scaletta "
-                      "dalla dashboard; serve il firmware v1.3.0-dev-NET5 o seguente. In alternativa copiare i .bin nella "
-                      "cartella <b>beacon</b> della microSD con il lettore di schede del PC.<br>"
-                      "Wi-Fi: collegare il PC alla rete <b>&lt;QRZ&gt;-BEACON</b> (attiva solo a TX ferma) o alla rete "
-                      "fissa del beacon.<br>"
-                      "USB: molto lento (circa 5 KB/s, 6 minuti per 2 MB): usarlo solo se il Wi-Fi non è disponibile.")
+        hint = QLabel(T("u_hint"))
         hint.setObjectName("hint")
         hint.setWordWrap(True)
         grid.addWidget(hint, 3, 0, 1, 3)
-        self.check_btn = QPushButton("Leggi lo stato della scheda")
+        self.check_btn = QPushButton(T("u_read"))
         self.check_btn.clicked.connect(self.read_status)
         grid.addWidget(self.check_btn, 4, 0, 1, 3)
         self.via_usb.toggled.connect(self._usb_warn)
         left.addWidget(g)
 
-        g = QGroupBox("Sulla scheda")
+        g = QGroupBox(T("u_g_board"))
         v = QVBoxLayout(g)
         self.status = QLabel("—")
         self.status.setWordWrap(True)
         self.status.setTextInteractionFlags(Qt.TextSelectableByMouse)
         v.addWidget(self.status)
         erow = QHBoxLayout()
-        self.er_video = QPushButton("Cancella video personalizzato")
-        self.er_image = QPushButton("Cancella immagine personalizzata")
+        self.er_video = QPushButton(T("u_er_video"))
+        self.er_image = QPushButton(T("u_er_image"))
         for w, k in ((self.er_video, "VIDEO"), (self.er_image, "IMAGE")):
             w.setObjectName("danger")
             w.clicked.connect(lambda _=False, k=k: self.erase(k))
             erow.addWidget(w)
         v.addLayout(erow)
-        note = QLabel("Il monoscopio standard e lo sfondo standard del PiP sono protetti: non si possono cancellare.")
+        note = QLabel(T("u_protected"))
         note.setObjectName("hint")
         note.setWordWrap(True)
         v.addWidget(note)
@@ -569,21 +893,21 @@ class UploadTab(QWidget):
         root.addLayout(left, 1)
 
         right = QVBoxLayout()
-        g = QGroupBox("File da caricare")
+        g = QGroupBox(T("u_g_file"))
         v = QVBoxLayout(g)
         frow = QHBoxLayout()
         self.file = QLineEdit()
-        self.file.setPlaceholderText("monoscopio .bin (video) oppure un'immagine JPG/PNG")
+        self.file.setPlaceholderText(T("u_file_ph"))
         self.file.textChanged.connect(self._file_changed)
         frow.addWidget(self.file, 1)
-        b = QPushButton("Sfoglia…")
+        b = QPushButton(T("u_browse"))
         b.clicked.connect(self._browse)
         frow.addWidget(b)
         v.addLayout(frow)
         self.file_info = QLabel("")
         self.file_info.setWordWrap(True)
         v.addWidget(self.file_info)
-        self.up_btn = QPushButton("Carica sul beacon")
+        self.up_btn = QPushButton(T("tab_upload"))
         self.up_btn.setObjectName("primary")
         self.up_btn.setEnabled(False)
         self.up_btn.clicked.connect(self.upload)
@@ -591,8 +915,7 @@ class UploadTab(QWidget):
         self.bar = QProgressBar()
         self.bar.setValue(0)
         v.addWidget(self.bar)
-        after = QLabel("Dopo il caricamento, nella dashboard: <i>Monoscopio da trasmettere = video personalizzato</i> "
-                       "(o <i>immagine personalizzata</i>), poi <b>Applica e salva</b>.")
+        after = QLabel(T("u_after"))
         after.setObjectName("hint")
         after.setWordWrap(True)
         v.addWidget(after)
@@ -606,7 +929,7 @@ class UploadTab(QWidget):
 
     def _usb_warn(self, on: bool):
         if on:
-            self.log.appendPlainText("USB scelto: funziona, ma è molto lento (circa 5 KB/s). Meglio la microSD via Wi-Fi.")
+            self.log.appendPlainText(T("u_usb_warn"))
 
     # --- porte e file
     def refresh_ports(self):
@@ -615,7 +938,7 @@ class UploadTab(QWidget):
         for dev, desc in core.serial_ports():
             self.port.addItem(f"{dev}  {desc}", dev)
         if self.port.count() == 0:
-            self.port.addItem("nessuna porta COM", None)
+            self.port.addItem(T("u_noport"), None)
         else:
             i = max(0, self.port.findData(cur))
             for k in range(self.port.count()):                  # preferisce il CH340 della scheda
@@ -624,8 +947,8 @@ class UploadTab(QWidget):
             self.port.setCurrentIndex(i)
 
     def _browse(self):
-        p, _ = QFileDialog.getOpenFileName(self, "File da caricare", "",
-                                           "Monoscopi e immagini (*.bin *.jpg *.jpeg *.png *.bmp *.webp);;Tutti i file (*)")
+        p, _ = QFileDialog.getOpenFileName(self, T("u_g_file"), "",
+                                           flt("f_upload", "*.bin *.jpg *.jpeg *.png *.bmp *.webp"))
         if p:
             self.file.setText(p)
 
@@ -643,7 +966,7 @@ class UploadTab(QWidget):
             if p.suffix.lower() == ".bin":
                 info = core.read_bin(p)
                 self.kind = info.kind
-                ok = info.kind == "IMAGE" or info.size <= core.USER_MAX
+                ok = info.kind == "IMAGE" or info.size <= core.SD_MAX
                 self.file_info.setText(("✔ " if ok else "✘ ") + info.describe())
                 self.file_info.setObjectName("ok" if ok else "bad")
                 if not ok:
@@ -651,10 +974,9 @@ class UploadTab(QWidget):
             else:
                 si = core.probe(p)
                 if not si.is_image:
-                    raise ValueError("i video vanno prima trasformati in .bin (scheda «Monoscopio .bin»)")
+                    raise ValueError(T("u_video_needs_bin"))
                 self.kind = "IMAGE"
-                self.file_info.setText(f"✔ immagine {si.width}x{si.height}: verrà ritagliata al centro in 16:9 e "
-                                       "ridotta a 320x180 (come fa la dashboard)")
+                self.file_info.setText("✔ " + T("u_image_info", w=si.width, h=si.height))
                 self.file_info.setObjectName("ok")
         except Exception as e:  # noqa: BLE001
             self.file_info.setText(f"✘ {e}")
@@ -671,7 +993,7 @@ class UploadTab(QWidget):
             return "wifi", self.host.text().strip() or core.DEFAULT_HOST
         port = self.port.currentData()
         if not port:
-            raise ValueError("nessuna porta COM scelta")
+            raise ValueError(T("u_noport_chosen"))
         return "usb", port
 
     def _run(self, fn, done, what: str):
@@ -685,12 +1007,13 @@ class UploadTab(QWidget):
         self.busy = True
         for w in (self.up_btn, self.check_btn, self.er_video, self.er_image):
             w.setEnabled(False)
-        self.log.appendPlainText(f"{what} ({'microSD via Wi-Fi ' if mode == 'sd' else 'Wi-Fi ' if mode == 'wifi' else ''}{where})…")
+        via = {"sd": "microSD via Wi-Fi ", "wifi": "Wi-Fi "}.get(mode, "")
+        self.log.appendPlainText(f"{what} ({via}{where})…")
         job = Job(lambda log, prog: fn(mode, where, log, prog))
         job.s.log.connect(self.log.appendPlainText)
         job.s.progress.connect(lambda a, b: (self.bar.setMaximum(b), self.bar.setValue(a)))
         job.s.done.connect(lambda r: (self._idle(), done(r)))
-        job.s.error.connect(lambda m: (self._idle(), self.log.appendPlainText("ERRORE: " + m),
+        job.s.error.connect(lambda m: (self._idle(), self.log.appendPlainText(T("error") + ": " + m),
                                        QMessageBox.critical(self, APP_NAME, m)))
         self.pool.start(job)
 
@@ -705,75 +1028,74 @@ class UploadTab(QWidget):
             if mode == "sd":
                 j = core.wifi_sd_list(where)
                 if not j.get("ok"):
-                    return [f"microSD non disponibile: {j.get('why', '?')}"]
-                lines = [f"microSD {j.get('card', '')}: {j.get('free', '?')} MB liberi su {j.get('mb', '?')} MB"]
+                    return [T("u_sd_na", why=j.get("why", "?"))]
+                lines = [T("u_sd_free", card=j.get("card", ""), free=j.get("free", "?"), mb=j.get("mb", "?"))]
                 for f in j.get("files", []):
-                    lines.append(f"{'✔' if f.get('ok') else '✘'} {f.get('name')}  {f.get('size', 0) / 1048576:.2f} MB  "
+                    lines.append(f"{'✔' if f.get('ok') else '✘'} {f.get('name')}  {num(f.get('size', 0) / 1048576, '.2f')} MB  "
                                  f"{f.get('desc', '')}")
                 if len(lines) == 1:
-                    lines.append("cartella /beacon vuota")
+                    lines.append(T("u_sd_empty"))
                 return lines
             if mode == "wifi":
                 j = core.wifi_status(where)
                 m = j.get("media", {})
                 cfg = j.get("cfg", {})
-                return [f"Firmware {j.get('fw', '?')}, modo {j.get('mode', '?')}, temperatura {j.get('temp', '?')} °C",
-                        f"QRZ {cfg.get('call', '?')}, monoscopio scelto: {cfg.get('monosrc', '?')}",
-                        f"Monoscopio standard: {m.get('es_std', '?')}",
-                        f"Video personalizzato: {m.get('es_usr', '?')}",
-                        f"Sfondo PiP standard: {m.get('img_std', '?')}",
-                        f"Immagine personalizzata: {m.get('img_usr', '?')}"]
+                return [T("u_st_fw", fw=j.get("fw", "?"), mode=j.get("mode", "?"), temp=j.get("temp", "?")),
+                        T("u_st_call", call=cfg.get("call", "?"), src=cfg.get("monosrc", "?")),
+                        T("u_st_std", v=m.get("es_std", "?")),
+                        T("u_st_usr", v=m.get("es_usr", "?")),
+                        T("u_st_pip", v=m.get("img_std", "?")),
+                        T("u_st_img", v=m.get("img_usr", "?"))]
             with core.Board(where) as b:
                 return [line for line in b.media()]
-        self._run(fn, lambda lines: (self.status.setText("<br>".join(lines)), self.log.appendPlainText("stato letto")),
-                  "Leggo lo stato")
+        self._run(fn, lambda lines: (self.status.setText("<br>".join(lines)), self.log.appendPlainText(T("u_st_done"))),
+                  T("u_st_reading"))
 
     @staticmethod
     def _present(mode: str, where: str, kind: str, name: str = "") -> str:
-        """descrizione di ciò che la scheda ha oggi nell'area personalizzata di quel tipo ('assente' se vuota);
+        """descrizione di ciò che la scheda ha oggi nell'area personalizzata di quel tipo ('' se vuota);
         sulla microSD: il file con lo stesso nome"""
         if mode == "sd":
             j = core.wifi_sd_list(where)
             if not j.get("ok"):
-                raise RuntimeError(f"microSD non disponibile: {j.get('why', '?')}")
+                raise RuntimeError(T("u_sd_na", why=j.get("why", "?")))
             for f in j.get("files", []):
                 if f.get("name", "").lower() == name.lower():
                     return f"{f.get('name')} ({f.get('desc', '')})"
-            return "assente"
+            return ""
         if mode == "wifi":
             m = core.wifi_status(where).get("media", {})
-            return str(m.get("es_usr" if kind == "VIDEO" else "img_usr", "?"))
-        key = "video personalizzato" if kind == "VIDEO" else "immagine personalizzata"
+            cur = str(m.get("es_usr" if kind == "VIDEO" else "img_usr", "?"))
+            return "" if cur.lower().startswith("assente") or cur.lower().startswith("absent") else cur
+        key = "video personalizzato" if kind == "VIDEO" else "immagine personalizzata"   # testi del firmware (MEDIA)
         with core.Board(where) as b:
             for line in b.media():
                 if line.startswith(key):
-                    return line[len(key):].strip()
+                    cur = line[len(key):].strip()
+                    return "" if cur.lower().startswith("assente") else cur
         return "?"
 
     def _ask_over(self, kind: str, action: str, then):
         """legge la scheda, poi chiede conferma dicendo COSA verrà sostituito o cancellato"""
         def done(cur: str):
-            empty = cur.lower().startswith("assente")
-            what = "il video personalizzato" if kind == "VIDEO" else "l'immagine personalizzata"
+            empty = not cur
+            what = T("u_what_video") if kind == "VIDEO" else T("u_what_image")
             if self.via_sd.isChecked():
-                what = "un file con lo stesso nome sulla microSD"
+                what = T("u_what_sd")
             if empty:
                 if action == "erase":
-                    QMessageBox.information(self, APP_NAME, f"Sulla scheda {what} è già assente.")
+                    QMessageBox.information(self, APP_NAME, T("u_already_absent", what=what))
                     return
-                msg = f"Sulla scheda l'area è vuota.\n\nCaricare «{Path(self.file.text().strip().strip(chr(34))).name}»?"
+                msg = T("u_empty_load", name=Path(self.file.text().strip().strip(chr(34))).name)
             else:
-                verb = "CANCELLATO" if action == "erase" else "SOSTITUITO"
-                msg = (f"Sulla scheda c'è già {what}:\n\n    «{cur}»\n\nVerrà {verb} e non si potrà recuperare "
-                       "dalla scheda: procedi solo se ne hai una copia.\n\nContinuare?")
+                msg = T("u_overwrite_erase" if action == "erase" else "u_overwrite_load", what=what, cur=cur)
             box = QMessageBox(QMessageBox.Question if empty else QMessageBox.Warning, APP_NAME, msg,
                               QMessageBox.Yes | QMessageBox.No, self)
             box.setDefaultButton(QMessageBox.Yes if empty else QMessageBox.No)
             if box.exec() == QMessageBox.Yes:
                 then()
         name = Path(self.file.text().strip().strip('"')).name
-        self._run(lambda mode, where, log, prog: self._present(mode, where, kind, name), done,
-                  "Controllo cosa c'è sulla scheda")
+        self._run(lambda mode, where, log, prog: self._present(mode, where, kind, name), done, T("u_checking"))
 
     def upload(self):
         p = Path(self.file.text().strip().strip('"'))
@@ -782,34 +1104,34 @@ class UploadTab(QWidget):
             return
         if self.via_sd.isChecked():
             if kind != "VIDEO":
-                QMessageBox.warning(self, APP_NAME, "Sulla microSD vanno i monoscopi .bin (video). Le immagini si "
-                                    "caricano nella memoria della scheda (Wi-Fi, memoria della scheda).")
+                QMessageBox.warning(self, APP_NAME, T("u_sd_only_bin"))
                 return
             if not core.sd_name_ok(p.name):
-                QMessageBox.warning(self, APP_NAME, "Nome del file non adatto alla microSD: .bin, al massimo 47 "
-                                    "caratteri, senza caratteri speciali. Rinominare il file e riprovare.")
+                QMessageBox.warning(self, APP_NAME, T("u_sd_bad_name"))
                 return
+        elif kind == "VIDEO" and p.stat().st_size > core.USER_MAX:
+            QMessageBox.warning(self, APP_NAME, T("u_too_big_flash"))
+            return
         self._ask_over(kind, "upload", lambda: self._do_upload(p, kind))
 
     def _do_upload(self, p: Path, kind: str):
         def fn(mode, where, log, prog):
             data = p.read_bytes() if p.suffix.lower() == ".bin" else core.image_bin(p)
-            core.check_upload_data(kind, data)
-            log(f"{len(data)} byte da caricare" + ("" if mode in ("wifi", "sd") else
-                f" (via USB circa {len(data) / 5200 / 60:.0f} min)"))
+            if mode != "sd":
+                core.check_upload_data(kind, data)
+            log(T("u_bytes", n=len(data)) + ("" if mode in ("wifi", "sd") else
+                " " + T("u_usb_time", min=f"{len(data) / 5200 / 60:.0f}")))
             if mode == "sd":
                 return core.wifi_sd_upload(p.name, data, where, prog)
             if mode == "wifi":
                 return core.wifi_upload(kind, data, where, prog)
             with core.Board(where) as b:
                 return b.upload(kind, data, prog)
-        self._run(fn, lambda msg: (self.log.appendPlainText(f"OK: {msg}"), self.read_status()), "Carico")
+        self._run(fn, lambda msg: (self.log.appendPlainText(f"OK: {msg}"), self.read_status()), T("u_loading"))
 
     def erase(self, kind: str):
         if self.via_sd.isChecked():
-            QMessageBox.information(self, APP_NAME, "I file della microSD si cancellano dalla dashboard del beacon "
-                                    "(sezione microSD) o con il lettore di schede del PC. Questi pulsanti cancellano "
-                                    "la memoria della scheda: scegliere «Wi-Fi, memoria della scheda» o USB.")
+            QMessageBox.information(self, APP_NAME, T("u_sd_erase_info"))
             return
         self._ask_over(kind, "erase", lambda: self._do_erase(kind))
 
@@ -819,10 +1141,21 @@ class UploadTab(QWidget):
                 return core.wifi_erase(kind, where)
             with core.Board(where) as b:
                 return b.erase(kind)
-        self._run(fn, lambda msg: (self.log.appendPlainText(f"OK: {msg}"), self.read_status()), "Cancello")
+        self._run(fn, lambda msg: (self.log.appendPlainText(f"OK: {msg}"), self.read_status()), T("u_erasing"))
 
 
 # ------------------------------------------------------------------------------------------------- finestra
+
+def settings() -> QSettings:
+    return QSettings("IZ7PDX", "PDX Beacon Studio")
+
+
+def restart_app():
+    """riavvia il programma (cambio di lingua): l'.exe di PyInstaller o python + script"""
+    args = sys.argv[1:] if getattr(sys, "frozen", False) else [str(Path(__file__).resolve())] + sys.argv[1:]
+    QProcess.startDetached(sys.executable, args)
+    QApplication.quit()
+
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -840,10 +1173,17 @@ class MainWindow(QMainWindow):
         t.setFont(f)
         t.setStyleSheet(f"color: {ACCENT};")
         head.addWidget(t)
-        sub = QLabel("monoscopi e caricamento per l'ESP32-S3-CAM_PDX DATV Beacon")
+        sub = QLabel(T("app_sub"))
         sub.setObjectName("hint")
         head.addWidget(sub)
         head.addStretch(1)
+        self.lang = QComboBox()
+        for code, name in i18n.LANGS:
+            self.lang.addItem(name, code)
+        self.lang.setCurrentIndex(i18n.CODES.index(i18n.lang()))
+        self.lang.setToolTip(T("lang_tip"))
+        self.lang.currentIndexChanged.connect(self._lang_changed)
+        head.addWidget(self.lang)
         ver = QLabel(f"IZ7PDX · GPL-3.0 · {APP_VERSION}")
         ver.setObjectName("hint")
         head.addWidget(ver)
@@ -854,12 +1194,31 @@ class MainWindow(QMainWindow):
         lay.addWidget(line)
         self.tabs = QTabWidget()
         self.mono = MonoscopeTab(self.pool)
+        self.tele = TeleTab(self.pool)
         self.upload = UploadTab(self.pool)
-        self.tabs.addTab(self.mono, "Monoscopio .bin")
-        self.tabs.addTab(self.upload, "Carica sul beacon")
+        self.tabs.addTab(self.mono, T("tab_mono"))
+        self.tabs.addTab(self.tele, T("tab_tele"))
+        self.tabs.addTab(self.upload, T("tab_upload"))
         self.mono.to_upload.connect(self._go_upload)
+        self.tele.to_monoscope.connect(self._go_mono)
         lay.addWidget(self.tabs, 1)
         self.setCentralWidget(central)
+
+    def _lang_changed(self, i: int):
+        code = self.lang.itemData(i)
+        if code == i18n.lang():
+            return
+        settings().setValue("lang", code)
+        if any(tab.busy for tab in (self.mono, self.tele, self.upload)):
+            i18n.set_lang(code)
+            QMessageBox.information(self, APP_NAME, T("lang_later"))
+            return
+        restart_app()
+
+    def _go_mono(self, ch: int, level: float):
+        self.mono.set_tele(ch, level)
+        self.tabs.setCurrentWidget(self.mono)
+        self.mono.log.appendPlainText(T("m_tele_go", ch=tele.ch_label(ch), lvl=f"{level:.0f}"))
 
     def _go_upload(self, path: str):
         self.upload.set_file(path)
@@ -873,17 +1232,19 @@ def selftest(out_dir: str) -> int:
     lines = [f"{APP_NAME} {APP_VERSION}"]
     try:
         lines.append(f"ffmpeg: {core.ffmpeg()}")
+        missing = [c for c in i18n.CODES if set(i18n.table("it")) - set(i18n.table(c))]
+        lines.append("lang: " + ("OK " + " ".join(i18n.CODES) if not missing else "MISSING KEYS " + " ".join(missing)))
         o = core.BinOptions(None, out / "selftest.bin", text=True, callsign="TEST", label_freq="2375.000 MHz")
         core.build_bin(o, log=lambda s: None)
         info = core.read_bin(o.out)
         lines.append(f"bin: {info.describe()}")
         p = core.probe(core.bin_to_mp4(o.out, out / "selftest.mp4"))
-        lines.append(f"anteprima: {p.describe()}")
-        ok = info.kind == "VIDEO" and info.video_units == 480 and p.width == 640
+        lines.append(f"preview: {p.describe()}")
+        ok = info.kind == "VIDEO" and info.video_units == 480 and p.width == 640 and not missing
     except BaseException as e:  # noqa: BLE001
-        lines.append(f"ERRORE: {e!r}")
+        lines.append(f"ERROR: {e!r}")
         ok = False
-    lines.append("SELFTEST OK" if ok else "SELFTEST FALLITO")
+    lines.append("SELFTEST OK" if ok else "SELFTEST FAILED")
     (out / "selftest.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return 0 if ok else 1
 
@@ -893,6 +1254,8 @@ def main():
         return selftest(sys.argv[2])
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
+    saved = settings().value("lang", "")
+    i18n.set_lang(saved if saved in i18n.CODES else i18n.guess(QLocale.system().name()))
     app.setStyle("Fusion")
     app.setPalette(dark_palette())
     app.setStyleSheet(STYLE)
@@ -902,7 +1265,7 @@ def main():
     try:
         core.ffmpeg()
     except SystemExit:
-        QMessageBox.critical(None, APP_NAME, "ffmpeg non trovato: installare ffmpeg (build «full» con libx265).")
+        QMessageBox.critical(None, APP_NAME, T("no_ffmpeg"))
         return 1
     w = MainWindow()
     w.show()

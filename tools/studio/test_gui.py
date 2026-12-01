@@ -26,6 +26,7 @@ def check(name, cond, extra=""):
 
 
 app = QApplication(sys.argv[:1])
+s.i18n.set_lang("it")          # i testi controllati sotto sono quelli italiani
 
 
 def wait(cond, timeout=120.0):

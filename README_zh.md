@@ -4,16 +4,24 @@
 [Español](README_es.md) · [Português](README_pt.md) · [Nederlands](README_nl.md) · [Polski](README_pl.md) ·
 [Čeština](README_cs.md) · [Русский](README_ru.md) · [日本語](README_ja.md) · 中文*
 
-**预发布版 0.1.1** · 用于 [ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon) 的 Windows 应用
+**版本 0.2.0** · 用于 [ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon) 的 Windows 和 Linux 应用
 · 作者 IZ7PDX · GPL-3.0
 
 把任意视频或图片转换成信标用的测试图 `.bin`，并通过 Wi-Fi 或 USB 写入电路板，无需命令行。
 
-> 目前界面只有**意大利语**：下文用*斜体*标出意大利语的界面文字。这是预发布版：如有问题请在 Issues 中反馈。
+> 界面提供 **12 种语言**（右上角菜单；首次启动跟随系统语言）。下面的截图是意大利语界面，意大利语界面文字以*斜体*标出。
+
+## 0.2.0 新功能
+
+- **通过 Wi-Fi 上传到 microSD**（推荐）：板上可放多个测试图，在控制面板中排成播放列表。需要信标固件 [v1.3.0](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon/releases) 或更高版本。
+- `.bin` 按 v1.3.0 的 TS 复用器确定码率（实时接收机上不再出现约 2 秒的画面停顿），文件名包含最低 SR 和 FEC：`NAME_SR_Min_500kS_FEC1-2.bin`。
+- 叠加文字的自由字段 *Frequenza/SR/FEC ecc.*（例如 `2375.000 MHz SR500 FEC1/2`），*Telecontrollo* 选项卡（用于信标遥控的亚音频音调）。
+- **12 种语言** 和 **Linux** 版本：`PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz`（解压后运行 `PDX_Beacon_Studio/PDX_Beacon_Studio`；部分发行版的 Qt 需要 `libxcb-cursor0`）。
+- 请把信标升级到固件 **v1.3.0**：旧固件下接近 TS 容量的测试图可能在实时接收机上卡顿；那时请用 *Wi-Fi, memoria della scheda* 或 USB 上传。
 
 ## 下载与运行
 
-1. 从 [Releases](../../releases) 下载 `PDX_Beacon_Studio_v0.1.1-pre_Windows.zip`。
+1. 从 [Releases](../../releases) 下载 `PDX_Beacon_Studio_v0.2.0_Windows.zip`。
 2. 解压到任意位置，运行 `PDX_Beacon_Studio.exe`。已附带 ffmpeg，无需再安装其他软件。
 
 由于应用未经代码签名，Windows 可能提示"未知发布者"：*更多信息 → 仍要运行*。
@@ -70,7 +78,7 @@
 
 ![带 microSD 卡槽的电路板背面](docs/img/board_back_microsd.jpg)
 
-电路板背面有一个 microSD 卡槽。**信标固件目前还没有使用它**：测试图存放在板载闪存中，只能容纳一个自定义视频（最大 3 MB）和一张自定义图片，因此每次写入都会替换之前的内容。在 microSD 上保存多个视频，并在控制面板中选择播放列表轮流发射，正在为今后的固件进行研究。
+**从固件 v1.3.0 起信标使用 microSD**（FAT32，`beacon` 文件夹）：最多 8 个测试图，每个最多 4 MB，轮流发射，每个周期一个。可在 *Carica sul beacon* 选项卡中用 *microSD via Wi-Fi (consigliato)* 上传，或用读卡器复制；在控制面板中勾选并设定顺序（*Monoscopio da trasmettere* = microSD 播放列表）。内部闪存仍保存一个自定义视频（3 MB）和一张自定义图片。
 
 ## 从源代码运行
 

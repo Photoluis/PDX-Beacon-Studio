@@ -4,18 +4,25 @@
 [Español](README_es.md) · Português · [Nederlands](README_nl.md) · [Polski](README_pl.md) · [Čeština](README_cs.md) ·
 [Русский](README_ru.md) · [日本語](README_ja.md) · [中文](README_zh.md)*
 
-**Pré-lançamento 0.1.1** · Aplicação Windows para o [ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon)
+**Versão 0.2.0** · Aplicação Windows e Linux para o [ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon)
 · de IZ7PDX · GPL-3.0
 
 Transforma qualquer vídeo ou imagem num padrão de teste `.bin` para o farol e carrega-o na placa por Wi-Fi ou USB,
 sem linha de comandos.
 
-> Por enquanto a interface está em **italiano**: as etiquetas italianas aparecem abaixo em *itálico*. É um
-> pré-lançamento: por favor, comunique os problemas em Issues.
+> A interface está disponível em **12 idiomas** (menu no canto superior direito; da primeira vez segue o idioma do sistema). As capturas abaixo mostram a interface italiana: as etiquetas italianas aparecem em *itálico*.
+
+## Novidades da 0.2.0
+
+- **Carregamento na microSD por Wi-Fi** (recomendado): vários padrões de teste na placa, postos em lista no painel. Requer o firmware do beacon [v1.3.0](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon/releases) ou posterior.
+- O `.bin` é dimensionado para o multiplexador TS da v1.3.0 (acabaram as paragens de vídeo de ~2 s nos recetores em direto) e o nome traz o SR e o FEC mínimos: `NOME_SR_Min_500kS_FEC1-2.bin`.
+- Campo livre de sobreposição *Frequenza/SR/FEC ecc.* (ex. `2375.000 MHz SR500 FEC1/2`), separador *Telecontrollo* (tons subáudio para o telecomando do beacon).
+- **12 idiomas** e um pacote **Linux**: `PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz` (extrair e executar `PDX_Beacon_Studio/PDX_Beacon_Studio`; em algumas distribuições o Qt pede `libxcb-cursor0`).
+- Atualize o beacon para o firmware **v1.3.0**: com firmware anterior um padrão próximo da capacidade do TS pode parar nos recetores em direto; aí carregue por *Wi-Fi, memoria della scheda* ou USB.
 
 ## Descarregar e executar
 
-1. Descarregue `PDX_Beacon_Studio_v0.1.1-pre_Windows.zip` em [Releases](../../releases).
+1. Descarregue `PDX_Beacon_Studio_v0.2.0_Windows.zip` em [Releases](../../releases).
 2. Descompacte onde quiser e execute `PDX_Beacon_Studio.exe`. O ffmpeg está incluído: não é preciso instalar mais
    nada.
 
@@ -90,10 +97,7 @@ normal e o fundo PiP normal estão protegidos.
 
 ![Traseira da placa com a ranhura microSD](docs/img/board_back_microsd.jpg)
 
-Na traseira da placa há uma ranhura microSD. **O firmware do farol ainda não a usa**: os padrões ficam na flash
-interna, com espaço para um vídeo personalizado (até 3 MB) e uma imagem personalizada, por isso cada carregamento
-substitui o anterior. Guardar vários vídeos na microSD e escolher no painel uma lista para transmitir em rotação
-está em estudo para um futuro firmware.
+**A partir do firmware v1.3.0 o beacon usa a microSD** (FAT32, pasta `beacon`): até 8 padrões de teste de até 4 MB cada, transmitidos à vez, um por ciclo. Carregam-se com *microSD via Wi-Fi (consigliato)* no separador *Carica sul beacon*, ou copiam-se com um leitor de cartões; no painel assinalam-se e define-se a ordem (*Monoscopio da trasmettere* = lista microSD). A flash interna guarda um vídeo (3 MB) e uma imagem personalizados.
 
 ## Executar a partir do código-fonte
 

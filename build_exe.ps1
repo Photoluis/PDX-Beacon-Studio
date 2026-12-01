@@ -21,8 +21,10 @@ Push-Location $tools
 try {
     & $py -m PyInstaller --noconfirm --clean --windowed --onedir --name PDX_Beacon_Studio `
         --distpath (Join-Path $root "dist") --workpath (Join-Path $root "build") --specpath (Join-Path $root "build") `
-        --paths $tools --paths (Join-Path $tools "dvbs2") `
+        --paths $tools --paths (Join-Path $tools "dvbs2") --paths (Join-Path $tools "subtone") --paths (Join-Path $tools "studio") `
         --hidden-import make_es --hidden-import make_bg --hidden-import make_symbols --hidden-import encoder `
+        --hidden-import tele_core --hidden-import subtone --hidden-import i18n --hidden-import lang --hidden-import lang.en --hidden-import lang.it --hidden-import lang.de --hidden-import lang.fr --hidden-import lang.es --hidden-import lang.pt `
+        --hidden-import lang.nl --hidden-import lang.pl --hidden-import lang.cs --hidden-import lang.ru --hidden-import lang.ja --hidden-import lang.zh `
         --add-data "$(Join-Path $tools 'dvbs2\ldpc_tables.json');." `
         --add-data "$(Join-Path $ffbin 'ffmpeg.exe');ffmpeg" `
         --add-data "$(Join-Path $ffbin 'ffprobe.exe');ffmpeg" `
@@ -34,9 +36,10 @@ try {
 } finally { Pop-Location }
 
 $app = Join-Path $root "dist\PDX_Beacon_Studio"
-foreach ($f in "LICENSE", "README.md", "README_it.md", "THIRD_PARTY.md", "CHANGELOG.md") {
+foreach ($f in "LICENSE", "THIRD_PARTY.md", "CHANGELOG.md") {
     Copy-Item (Join-Path $root $f) $app
 }
+Get-ChildItem (Join-Path $root "README*.md") | Copy-Item -Destination $app
 $rel = Join-Path $root "release"
 New-Item -ItemType Directory -Force $rel | Out-Null
 $zip = Join-Path $rel "PDX_Beacon_Studio_v${ver}_Windows.zip"

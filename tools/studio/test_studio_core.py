@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as td:
     cases = [
         ("video, audio del video, da 3 s", core.BinOptions(VIDEO, td / "v1.bin", start=3, audio="source", audio_k=48)),
         ("video 2 loop, bande nere, tono", core.BinOptions(VIDEO, td / "v2.bin", loops=2, fit="fit")),
-        ("video a 125 kS con scritte e fascia", core.BinOptions(VIDEO, td / "v3.bin", sr=125000, text=True, band=True,
+        ("barre a 125 kS 2/3 con scritte e fascia", core.BinOptions(None, td / "v3.bin", sr=125000, fec="2/3", text=True, band=True,
                                                               callsign="IZ7PDX/B", label_freq="2375.000 MHz")),
         ("immagine fissa", core.BinOptions(IMAGE, td / "i1.bin")),
         ("monoscopio standard", core.BinOptions(None, td / "s1.bin", text=True)),
@@ -48,10 +48,15 @@ with tempfile.TemporaryDirectory() as td:
         check(name, info.kind == "VIDEO" and info.video_units == 480 * o.loops and info.size <= core.USER_MAX,
               f"| {info.size} byte, stima {est.bytes_est} ({est.bytes_est / info.size:.2f}x), etichetta '{info.label}'")
         check(f"  stima prudente ({name})", est.bytes_est >= info.size * 0.95)
+        rate = core.dvbs2.Encoder(o.fec, "normal", True).ts_bitrate(o.sr)
+        need = core.make_es.mux_need_bps(core.read_es_units(o.out), int(round(info.loop_s * 90000)), rate)
+        check(f"  sta nel TS del firmware ({name})", need <= rate * core.make_es.MUX_LOAD_MAX,
+              f"| {need / rate * 100:.0f}% di {rate / 1000:.0f} kbit/s")
         mp4 = core.bin_to_mp4(o.out, td / (o.out.stem + ".mp4"))
         p = core.probe(mp4)
         check(f"  anteprima MP4 ({name})", p.width == 640 and p.height == 360 and abs(p.duration - info.loop_s) < 0.5,
               f"| {p.describe()}")
+    check("125 kS 1/2: troppo poco per video 25 fps + audio", not core.estimate(125000, "1/2", 1, 32).fits)
     check("etichetta dal nome della sorgente", core.read_bin(td / "v1.bin").label == "sample_video")
     img = core.image_bin(IMAGE)
     check("immagine -> PDXIMG01", img[:8] == b"PDXIMG01" and len(img) == 64 + 320 * 240 * 2)

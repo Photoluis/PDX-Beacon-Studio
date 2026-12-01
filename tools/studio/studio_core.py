@@ -26,7 +26,7 @@ if getattr(sys, "frozen", False):                       # .exe di PyInstaller: s
     os.environ["PATH"] = str(BASE / "ffmpeg") + os.pathsep + os.environ.get("PATH", "")
 else:
     TOOLS = Path(__file__).resolve().parent.parent
-for p in (TOOLS, TOOLS / "dvbs2"):
+for p in (TOOLS, TOOLS / "dvbs2", TOOLS / "subtone"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
@@ -128,9 +128,9 @@ class Estimate:
 
 
 def estimate(sr: int, fec: str, loops: int, audio_k: int) -> Estimate:
-    """stessa formula di make_symbols.make_ts: video = 80% del TS meno l'audio (margine per PSI, PCR, riempimento)"""
+    """stessa formula di make_es: video dimensionato sul multiplexer del firmware (tabelle, pacchetti interi, audio)"""
     ts = dvbs2.Encoder(fec, "normal", True).ts_bitrate(sr)
-    video_k = int(ts * 0.80 / 1000) - audio_k
+    video_k = make_es.video_kbps(ts, audio_k)
     loop_s = LOOP_UNIT_S * loops
     # x265 con VBV sta di solito sotto il nominale, ma ai bitrate bassi (125 kS) lo supera fino al ~9%: +10% prudente;
     # più 16 byte di tabella per unità e l'intestazione
@@ -156,6 +156,8 @@ class BinOptions:
     band: bool = False
     callsign: str = ""
     label_freq: str = ""
+    tele_ch: int | None = None             # telecontrollo: canale CH00-CH20 sommato all'audio (None = nessuno)
+    tele_level: float = -24.0              # dBFS per tono
 
 
 def bin_file_name(stem: str, sr: int, fec: str) -> str:
@@ -196,6 +198,11 @@ def prepare_source(o: BinOptions, info: SourceInfo | None, workdir: Path, log: L
         if not o.audio_file:
             raise ValueError("scegliere il file audio")
         aargs = ["--audio", str(o.audio_file)]
+    if o.tele_ch is not None:
+        import tele_core
+        media = Path(vargs[1]) if vargs and vargs[0] == "--video" and info is not None and info.has_audio else None
+        log(f"telecontrollo: {tele_core.ch_label(o.tele_ch)} a {o.tele_level:.0f} dBFS per tono")
+        aargs = ["--audio", str(tele_core.bin_audio(o, media, workdir))]
     return vargs, aargs
 
 
@@ -266,6 +273,19 @@ def read_bin(path: str | Path) -> BinInfo:
     kinds = [struct.unpack_from("<B3xIII", d, 64 + 16 * i)[0] for i in range(units)]
     return BinInfo(path, len(d), "VIDEO", lab.split(b"\0")[0].decode("ascii", "replace"), ticks / 90000,
                    kinds.count(0), kinds.count(1), "H.265" if vtype == 0x24 else "H.264")
+
+
+def read_es_units(path: str | Path) -> list[tuple[int, int, bytes]]:
+    """unità di un monoscopio PDXES001 come le usa make_es: [(tipo 0 video / 1 audio, pts, dati)]"""
+    d = Path(path).read_bytes()
+    if d[:8] != b"PDXES001":
+        raise ValueError("non è un monoscopio video (PDXES001)")
+    _, units, ticks, vtype, atype, off, _ = struct.unpack_from("<8sIIIII36s", d)
+    out = []
+    for i in range(units):
+        k, pts, o, n = struct.unpack_from("<B3xIII", d, 64 + 16 * i)
+        out.append((k, pts, d[off + o:off + o + n]))
+    return out
 
 
 def bin_to_mp4(path: str | Path, out: str | Path) -> Path:

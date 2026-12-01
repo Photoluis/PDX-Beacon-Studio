@@ -4,16 +4,24 @@
 [Español](README_es.md) · [Português](README_pt.md) · [Nederlands](README_nl.md) · [Polski](README_pl.md) ·
 [Čeština](README_cs.md) · [Русский](README_ru.md) · 日本語 · [中文](README_zh.md)*
 
-**プレリリース 0.1.1** · [ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon) 用の Windows アプリ
+**バージョン 0.2.0** · [ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon) 用の Windows・Linux アプリ
 · 作者 IZ7PDX · GPL-3.0
 
 任意の動画や画像をビーコン用のテストパターン `.bin` に変換し、Wi-Fi または USB でボードに書き込みます。コマンドラインは不要です。
 
-> 現在、画面表示は**イタリア語**のみです。以下ではイタリア語の表示を*斜体*で示します。プレリリースのため、問題は Issues で報告してください。
+> 画面表示は **12 言語** に対応しています（右上のメニュー。初回はシステムの言語）。以下のスクリーンショットはイタリア語の画面で、イタリア語の表示は*斜体*で示しています。
+
+## 0.2.0 の新機能
+
+- **Wi-Fi で microSD に転送**（推奨）: ボードに複数のテストパターンを置き、ダッシュボードでプレイリストにします。ビーコンのファームウェア [v1.3.0](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon/releases) 以降が必要です。
+- `.bin` は v1.3.0 の TS マルチプレクサに合わせて作られ（ライブ受信機での約 2 秒の映像停止がなくなります）、ファイル名に最小 SR と FEC が入ります: `NAME_SR_Min_500kS_FEC1-2.bin`。
+- 重ね合わせの自由欄 *Frequenza/SR/FEC ecc.*（例 `2375.000 MHz SR500 FEC1/2`）、*Telecontrollo* タブ（ビーコンのリモート制御用サブオーディオトーン）。
+- **12 言語** と **Linux** 版: `PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz`（展開して `PDX_Beacon_Studio/PDX_Beacon_Studio` を実行。一部のディストリビューションでは Qt に `libxcb-cursor0` が必要です）。
+- ビーコンをファームウェア **v1.3.0** に更新してください: 古いファームウェアでは TS の容量に近いテストパターンがライブ受信機で止まることがあります。その場合は *Wi-Fi, memoria della scheda* か USB で転送します。
 
 ## ダウンロードと起動
 
-1. [Releases](../../releases) から `PDX_Beacon_Studio_v0.1.1-pre_Windows.zip` をダウンロードします。
+1. [Releases](../../releases) から `PDX_Beacon_Studio_v0.2.0_Windows.zip` をダウンロードします。
 2. 任意の場所に展開し、`PDX_Beacon_Studio.exe` を起動します。ffmpeg が同梱されているため、ほかに何もインストールする必要はありません。
 
 アプリはコード署名されていないため、Windows が「不明な発行元」と警告することがあります：*詳細情報 → 実行*。
@@ -70,7 +78,7 @@
 
 ![microSD スロットのあるボード裏面](docs/img/board_back_microsd.jpg)
 
-ボードの裏面には microSD スロットがあります。**ビーコンのファームウェアはまだこれを使っていません**。テストパターンはボード内蔵フラッシュに保存され、カスタム動画 1 本（最大 3 MB）とカスタム画像 1 枚の場所しかないため、書き込むたびに前のものが置き換わります。複数の動画を microSD に保存し、ダッシュボードで選んだプレイリストを順番に送信する機能は、今後のファームウェアに向けて検討中です。
+**ファームウェア v1.3.0 からビーコンは microSD を使います**（FAT32、`beacon` フォルダー）: 1 個 4 MB までのテストパターンを最大 8 個、サイクルごとに 1 個ずつ順番に送信します。*Carica sul beacon* タブの *microSD via Wi-Fi (consigliato)* で転送するか、カードリーダーでコピーし、ダッシュボードでチェックして順番を決めます（*Monoscopio da trasmettere* = microSD プレイリスト）。内蔵フラッシュには引き続きカスタム動画（3 MB）とカスタム画像を 1 つずつ保存できます。
 
 ## ソースから実行
 

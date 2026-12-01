@@ -4,18 +4,25 @@
 [Español](README_es.md) · [Português](README_pt.md) · [Nederlands](README_nl.md) · Polski · [Čeština](README_cs.md) ·
 [Русский](README_ru.md) · [日本語](README_ja.md) · [中文](README_zh.md)*
 
-**Wersja wstępna 0.1.1** · Program dla Windows do [ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon)
+**Wersja 0.2.0** · Program dla Windows i Linux do [ESP32-S3-CAM_PDX DATV Beacon](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon)
 · autor IZ7PDX · GPL-3.0
 
 Zamienia dowolny film lub obraz w planszę testową `.bin` dla radiolatarni i wgrywa ją na płytkę przez Wi-Fi lub
 USB, bez wiersza poleceń.
 
-> Interfejs jest na razie po **włosku**: włoskie napisy podano niżej *kursywą*. To wersja wstępna: problemy prosimy
-> zgłaszać w Issues.
+> Interfejs jest dostępny w **12 językach** (menu w prawym górnym rogu; za pierwszym razem język systemu). Zrzuty ekranu niżej pokazują interfejs włoski: włoskie napisy podano *kursywą*.
+
+## Nowości w 0.2.0
+
+- **Wgrywanie na microSD przez Wi-Fi** (zalecane): wiele plansz na płytce, ułożonych w listę w panelu. Wymaga firmware radiolatarni [v1.3.0](https://github.com/Photoluis/Esp32s3-cam-pdx-datv-beacon/releases) lub nowszego.
+- Plik `.bin` jest dopasowany do multipleksera TS z v1.3.0 (koniec ~2-sekundowych zatrzymań obrazu w odbiornikach na żywo), a nazwa zawiera minimalne SR i FEC: `NAZWA_SR_Min_500kS_FEC1-2.bin`.
+- Wolne pole napisu *Frequenza/SR/FEC ecc.* (np. `2375.000 MHz SR500 FEC1/2`), karta *Telecontrollo* (tony podakustyczne do zdalnego sterowania radiolatarnią).
+- **12 języków** i pakiet dla **Linux**: `PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz` (rozpakować i uruchomić `PDX_Beacon_Studio/PDX_Beacon_Studio`; w niektórych dystrybucjach Qt wymaga `libxcb-cursor0`).
+- Zaktualizuj radiolatarnię do firmware **v1.3.0**: przy starszym firmware plansza bliska pojemności TS może się zatrzymywać w odbiornikach na żywo; tam wgrywaj przez *Wi-Fi, memoria della scheda* lub USB.
 
 ## Pobranie i uruchomienie
 
-1. Pobierz `PDX_Beacon_Studio_v0.1.1-pre_Windows.zip` z [Releases](../../releases).
+1. Pobierz `PDX_Beacon_Studio_v0.2.0_Windows.zip` z [Releases](../../releases).
 2. Rozpakuj w dowolnym miejscu i uruchom `PDX_Beacon_Studio.exe`. ffmpeg jest w zestawie: nic więcej nie trzeba
    instalować.
 
@@ -89,10 +96,7 @@ i standardowe tło PiP są chronione.
 
 ![Spód płytki z gniazdem microSD](docs/img/board_back_microsd.jpg)
 
-Na spodzie płytki jest gniazdo microSD. **Oprogramowanie radiolatarni jeszcze go nie używa**: plansze są w
-wewnętrznej pamięci flash, z miejscem na jeden film użytkownika (do 3 MB) i jeden obraz, więc każde wgranie zastępuje
-poprzednie. Przechowywanie wielu filmów na microSD i wybór w panelu listy nadawanej na zmianę jest rozważany dla
-przyszłego oprogramowania.
+**Od firmware v1.3.0 radiolatarnia używa karty microSD** (FAT32, folder `beacon`): do 8 plansz po maks. 4 MB, nadawanych po kolei, po jednej na cykl. Wgrywa się je opcją *microSD via Wi-Fi (consigliato)* w karcie *Carica sul beacon* albo kopiuje czytnikiem kart; w panelu zaznacza się je i ustala kolejność (*Monoscopio da trasmettere* = lista microSD). Wewnętrzna pamięć flash nadal mieści jeden własny film (3 MB) i jeden obraz.
 
 ## Uruchomienie ze źródeł
 

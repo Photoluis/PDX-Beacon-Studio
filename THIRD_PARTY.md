@@ -12,3 +12,13 @@ The Windows package (`PDX_Beacon_Studio_v*_Windows.zip`) contains:
 | PyInstaller bootloader | GPL-2.0 with bootloader exception | https://github.com/pyinstaller/pyinstaller |
 
 The Qt libraries are shipped as separate DLLs and can be replaced by the user.
+
+The Linux package (`PDX_Beacon_Studio_v*_Linux_x86-64.tar.gz`) contains the same Python components and, instead of
+the Windows FFmpeg build:
+
+| Component | Licence | Source |
+|---|---|---|
+| FFmpeg static build by John Van Sickle (`ffmpeg`, `ffprobe`, with libx265) | GPL-3.0 (`ffmpeg/GPLv3.txt`, `ffmpeg/readme.txt`) | https://johnvansickle.com/ffmpeg/ · https://ffmpeg.org |
+| DejaVu Sans Bold font (overlay text) | Bitstream Vera / DejaVu licence (`fonts/copyright`) | https://dejavu-fonts.github.io |
+
+The Qt libraries are shipped as separate shared libraries and can be replaced by the user.
