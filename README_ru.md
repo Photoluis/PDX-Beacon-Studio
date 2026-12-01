@@ -19,6 +19,7 @@
 - Свободное поле наложения *Frequenza/SR/FEC ecc.* (например `2375.000 MHz SR500 FEC1/2`), вкладка *Telecontrollo* (субтональные тоны для телеуправления маяком).
 - **12 языков** и пакет для **Linux**: `PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz` (распаковать и запустить `PDX_Beacon_Studio/PDX_Beacon_Studio`; в некоторых дистрибутивах Qt требует `libxcb-cursor0`).
 - Обновите маяк до прошивки **v1.3.0**: со старой прошивкой таблица, близкая к ёмкости TS, может замирать в живых приёмниках; там загружайте через *Wi-Fi, memoria della scheda* или USB.
+- 📄 PDF: [English](docs/PDX_Beacon_Studio_0.2.0_news.pdf) · [Italiano](docs/PDX_Beacon_Studio_0.2.0_novita.pdf)
 
 ## Загрузка и запуск
 

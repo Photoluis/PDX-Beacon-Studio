@@ -19,6 +19,7 @@ příkazového řádku.
 - Volné pole titulku *Frequenza/SR/FEC ecc.* (např. `2375.000 MHz SR500 FEC1/2`), karta *Telecontrollo* (podzvukové tóny pro dálkové ovládání majáku).
 - **12 jazyků** a balíček pro **Linux**: `PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz` (rozbalit a spustit `PDX_Beacon_Studio/PDX_Beacon_Studio`; na některých distribucích Qt vyžaduje `libxcb-cursor0`).
 - Aktualizujte maják na firmware **v1.3.0**: se starším firmwarem může monoskop blízko kapacity TS v živých přijímačích zamrzat; tam nahrávejte přes *Wi-Fi, memoria della scheda* nebo USB.
+- 📄 PDF: [English](docs/PDX_Beacon_Studio_0.2.0_news.pdf) · [Italiano](docs/PDX_Beacon_Studio_0.2.0_novita.pdf)
 
 ## Stažení a spuštění
 

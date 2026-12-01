@@ -19,6 +19,7 @@ without the command line.
 - Free overlay field *Frequenza/SR/FEC ecc.* (e.g. `2375.000 MHz SR500 FEC1/2`), *Telecontrollo* tab (sub-audio tones for the beacon's remote control).
 - **12 languages** and a **Linux** package: `PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz` (unpack, run `PDX_Beacon_Studio/PDX_Beacon_Studio`; Qt needs `libxcb-cursor0` on some distributions).
 - Update the beacon to firmware **v1.3.0**: with older firmware a test card close to the TS capacity can freeze on live receivers; there use the *Wi-Fi, memoria della scheda* or USB upload.
+- 📄 PDF: [English](docs/PDX_Beacon_Studio_0.2.0_news.pdf) · [Italiano](docs/PDX_Beacon_Studio_0.2.0_novita.pdf)
 
 ## Download and run
 

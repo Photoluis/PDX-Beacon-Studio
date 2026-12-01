@@ -19,6 +19,7 @@ zonder opdrachtregel.
 - Vrij tekstveld in beeld *Frequenza/SR/FEC ecc.* (bijv. `2375.000 MHz SR500 FEC1/2`), tabblad *Telecontrollo* (subaudiotonen voor de afstandsbediening van het baken).
 - **12 talen** en een **Linux**-pakket: `PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz` (uitpakken, `PDX_Beacon_Studio/PDX_Beacon_Studio` starten; op sommige distributies vraagt Qt `libxcb-cursor0`).
 - Werk het baken bij naar firmware **v1.3.0**: met oudere firmware kan een testbeeld dicht bij de TS-capaciteit haperen op live-ontvangers; upload daar via *Wi-Fi, memoria della scheda* of USB.
+- 📄 PDF: [English](docs/PDX_Beacon_Studio_0.2.0_news.pdf) · [Italiano](docs/PDX_Beacon_Studio_0.2.0_novita.pdf)
 
 ## Downloaden en starten
 

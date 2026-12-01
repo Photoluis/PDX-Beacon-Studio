@@ -19,6 +19,7 @@ USB, bez wiersza poleceń.
 - Wolne pole napisu *Frequenza/SR/FEC ecc.* (np. `2375.000 MHz SR500 FEC1/2`), karta *Telecontrollo* (tony podakustyczne do zdalnego sterowania radiolatarnią).
 - **12 języków** i pakiet dla **Linux**: `PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz` (rozpakować i uruchomić `PDX_Beacon_Studio/PDX_Beacon_Studio`; w niektórych dystrybucjach Qt wymaga `libxcb-cursor0`).
 - Zaktualizuj radiolatarnię do firmware **v1.3.0**: przy starszym firmware plansza bliska pojemności TS może się zatrzymywać w odbiornikach na żywo; tam wgrywaj przez *Wi-Fi, memoria della scheda* lub USB.
+- 📄 PDF: [English](docs/PDX_Beacon_Studio_0.2.0_news.pdf) · [Italiano](docs/PDX_Beacon_Studio_0.2.0_novita.pdf)
 
 ## Pobranie i uruchomienie
 

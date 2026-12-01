@@ -19,6 +19,7 @@ sem linha de comandos.
 - Campo livre de sobreposição *Frequenza/SR/FEC ecc.* (ex. `2375.000 MHz SR500 FEC1/2`), separador *Telecontrollo* (tons subáudio para o telecomando do beacon).
 - **12 idiomas** e um pacote **Linux**: `PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz` (extrair e executar `PDX_Beacon_Studio/PDX_Beacon_Studio`; em algumas distribuições o Qt pede `libxcb-cursor0`).
 - Atualize o beacon para o firmware **v1.3.0**: com firmware anterior um padrão próximo da capacidade do TS pode parar nos recetores em direto; aí carregue por *Wi-Fi, memoria della scheda* ou USB.
+- 📄 PDF: [English](docs/PDX_Beacon_Studio_0.2.0_news.pdf) · [Italiano](docs/PDX_Beacon_Studio_0.2.0_novita.pdf)
 
 ## Descarregar e executar
 

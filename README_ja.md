@@ -18,6 +18,7 @@
 - 重ね合わせの自由欄 *Frequenza/SR/FEC ecc.*（例 `2375.000 MHz SR500 FEC1/2`）、*Telecontrollo* タブ（ビーコンのリモート制御用サブオーディオトーン）。
 - **12 言語** と **Linux** 版: `PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz`（展開して `PDX_Beacon_Studio/PDX_Beacon_Studio` を実行。一部のディストリビューションでは Qt に `libxcb-cursor0` が必要です）。
 - ビーコンをファームウェア **v1.3.0** に更新してください: 古いファームウェアでは TS の容量に近いテストパターンがライブ受信機で止まることがあります。その場合は *Wi-Fi, memoria della scheda* か USB で転送します。
+- 📄 PDF: [English](docs/PDX_Beacon_Studio_0.2.0_news.pdf) · [Italiano](docs/PDX_Beacon_Studio_0.2.0_novita.pdf)
 
 ## ダウンロードと起動
 

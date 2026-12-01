@@ -19,6 +19,7 @@ USB, sin línea de comandos.
 - Campo libre de sobreimpresión *Frequenza/SR/FEC ecc.* (p. ej. `2375.000 MHz SR500 FEC1/2`), pestaña *Telecontrollo* (tonos subaudio para el telecontrol de la baliza).
 - **12 idiomas** y un paquete **Linux**: `PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz` (descomprimir y ejecutar `PDX_Beacon_Studio/PDX_Beacon_Studio`; en algunas distribuciones Qt pide `libxcb-cursor0`).
 - Actualice la baliza al firmware **v1.3.0**: con firmware anterior una carta cercana a la capacidad del TS puede congelarse en los receptores en directo; ahí cargue por *Wi-Fi, memoria della scheda* o USB.
+- 📄 PDF: [English](docs/PDX_Beacon_Studio_0.2.0_news.pdf) · [Italiano](docs/PDX_Beacon_Studio_0.2.0_novita.pdf)
 
 ## Descargar y ejecutar
 

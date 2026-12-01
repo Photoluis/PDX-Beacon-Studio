@@ -18,6 +18,7 @@
 - 叠加文字的自由字段 *Frequenza/SR/FEC ecc.*（例如 `2375.000 MHz SR500 FEC1/2`），*Telecontrollo* 选项卡（用于信标遥控的亚音频音调）。
 - **12 种语言** 和 **Linux** 版本：`PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz`（解压后运行 `PDX_Beacon_Studio/PDX_Beacon_Studio`；部分发行版的 Qt 需要 `libxcb-cursor0`）。
 - 请把信标升级到固件 **v1.3.0**：旧固件下接近 TS 容量的测试图可能在实时接收机上卡顿；那时请用 *Wi-Fi, memoria della scheda* 或 USB 上传。
+- 📄 PDF: [English](docs/PDX_Beacon_Studio_0.2.0_news.pdf) · [Italiano](docs/PDX_Beacon_Studio_0.2.0_novita.pdf)
 
 ## 下载与运行
 

@@ -19,6 +19,7 @@ USB, sans ligne de commande.
 - Champ libre d'incrustation *Frequenza/SR/FEC ecc.* (ex. `2375.000 MHz SR500 FEC1/2`), onglet *Telecontrollo* (tonalités sub-audio pour la télécommande de la balise).
 - **12 langues** et un paquet **Linux** : `PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz` (décompresser, lancer `PDX_Beacon_Studio/PDX_Beacon_Studio` ; sur certaines distributions Qt demande `libxcb-cursor0`).
 - Mettez la balise au firmware **v1.3.0** : avec un firmware plus ancien, une mire proche de la capacité du TS peut se figer sur les récepteurs en direct ; là, chargez via *Wi-Fi, memoria della scheda* ou USB.
+- 📄 PDF: [English](docs/PDX_Beacon_Studio_0.2.0_news.pdf) · [Italiano](docs/PDX_Beacon_Studio_0.2.0_novita.pdf)
 
 ## Télécharger et lancer
 

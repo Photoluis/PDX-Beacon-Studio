@@ -19,6 +19,7 @@ ohne Kommandozeile.
 - Freies Einblendfeld *Frequenza/SR/FEC ecc.* (z. B. `2375.000 MHz SR500 FEC1/2`), Reiter *Telecontrollo* (Subaudio-Töne für die Fernsteuerung der Bake).
 - **12 Sprachen** und ein **Linux**-Paket: `PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz` (entpacken, `PDX_Beacon_Studio/PDX_Beacon_Studio` starten; Qt braucht auf manchen Distributionen `libxcb-cursor0`).
 - Die Bake auf Firmware **v1.3.0** aktualisieren: mit älterer Firmware kann ein Testbild nahe an der TS-Kapazität auf Live-Empfängern stocken; dort über *Wi-Fi, memoria della scheda* oder USB hochladen.
+- 📄 PDF: [English](docs/PDX_Beacon_Studio_0.2.0_news.pdf) · [Italiano](docs/PDX_Beacon_Studio_0.2.0_novita.pdf)
 
 ## Herunterladen und starten
 

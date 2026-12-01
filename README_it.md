@@ -19,6 +19,7 @@ USB, senza riga di comando.
 - Campo libero in sovrimpressione *Frequenza/SR/FEC ecc.* (es. `2375.000 MHz SR500 FEC1/2`), scheda *Telecontrollo* (toni sub-audio per il telecontrollo del beacon).
 - **12 lingue** e pacchetto **Linux**: `PDX_Beacon_Studio_v0.2.0_Linux_x86-64.tar.gz` (estrarre e avviare `PDX_Beacon_Studio/PDX_Beacon_Studio`; su alcune distribuzioni Qt chiede `libxcb-cursor0`).
 - Aggiornate il beacon al firmware **v1.3.0**: con i firmware precedenti un monoscopio vicino alla capacità del flusso può bloccarsi sui ricevitori dal vivo; lì usate il caricamento *Wi-Fi, memoria della scheda* o USB.
+- 📄 PDF: [English](docs/PDX_Beacon_Studio_0.2.0_news.pdf) · [Italiano](docs/PDX_Beacon_Studio_0.2.0_novita.pdf)
 
 ## Scaricare e avviare
 
