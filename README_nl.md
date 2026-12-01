@@ -43,16 +43,16 @@ de lus; *Durata del loop* bepaalt de lengte (19,2 s × 1–5); *Inquadratura 16:
 
 ![Video geladen](docs/img/step2_video.jpg)
 
+**Geluid.** *Sorgente* (bron): de 1 kHz-toon van het baken, het geluid van de video (*Audio del video*) of een
+geluidsbestand (*File audio…*); *Qualità* 32–64 kbit/s.
+
+![Geluidsbron](docs/img/step4_audio.jpg)
+
 **Uitzending.** *SR minimo* en *FEC più robusto* zijn de laagste symboolsnelheid en de robuustste FEC waarmee u
 uitzendt: daaruit wordt de videobitsnelheid berekend, zodat het testbeeld werkt bij alle gelijke of hogere
 instellingen. De schatting verandert meteen (hier 500 kS, FEC 1/2 → video 354 kbit/s).
 
 ![Symboolsnelheid en FEC](docs/img/step3_sr_fec.jpg)
-
-**Geluid.** *Sorgente* (bron): de 1 kHz-toon van het baken, het geluid van de video (*Audio del video*) of een
-geluidsbestand (*File audio…*); *Qualità* 32–64 kbit/s.
-
-![Geluidsbron](docs/img/step4_audio.jpg)
 
 **Tekst.** *QRZ e frequenza nell'immagine* zet roepnaam en frequentie in beeld; *Fascia in basso* voegt een strook
 met beeldteller toe (handig om verloren beelden bij de ontvanger te zien).
@@ -71,6 +71,8 @@ Het baken mag **niet uitzenden**. Kies hoe de pc met de print praat:
 
 - **Wifi (dashboard):** verbind de pc met het toegangspunt van het baken `<ROEPNAAM>-BEACON` (alleen actief als de
   uitzending stilstaat); het adres is `192.168.4.1`. Dit is de snelste weg. Fabriekswachtwoord: `beacon13cm` (te wijzigen in het dashboard).
+
+**Baken op het thuisnetwerk (firmware v1.3.0):** het adres komt van de DHCP-server van de router. Zo vind je het: **1)** zoek in de lijst met verbonden apparaten van de router naar de naam `<roepnaam>-beacon` — bijv. `iz7pdx-b-beacon` voor IZ7PDX/B (veel routers antwoorden ook op `http://iz7pdx-b-beacon`); **2)** in het seriële logboek bij het opstarten: `WEB rete fissa "…": pagina su http://192.168.x.y`; **3)** in het dashboard, tabblad *NETWERK / SLOTS*, regel *Nu*. Vul dat adres in het veld van de Studio in (in plaats van `192.168.4.1`). Tip: reserveer het in de router (DHCP-reservering), dan verandert het nooit meer.
 
 ![Upload via wifi](docs/img/upload1_wifi.jpg)
 
@@ -98,6 +100,10 @@ testbeeld en de standaard PiP-achtergrond zijn beschermd.
 ![Achterkant van de print met de microSD-sleuf](docs/img/board_back_microsd.jpg)
 
 **Vanaf firmware v1.3.0 gebruikt het baken de microSD** (FAT32, map `beacon`): tot 8 testbeelden van elk hoogstens 4 MB, beurtelings uitgezonden, één per cyclus. Uploaden met *microSD via Wi-Fi (consigliato)* op het tabblad *Carica sul beacon* of kopiëren met een kaartlezer; in het dashboard aanvinken en de volgorde bepalen (*Monoscopio da trasmettere* = microSD-afspeellijst). Het interne flashgeheugen bewaart nog een eigen video (3 MB) en een eigen afbeelding.
+
+**Uploaden via wifi gaat razendsnel** — via de hotspot van het baken én via het thuisnetwerk: gemeten zo'n **570 KB/s**, een testbeeld van 2 MB in **minder dan 4 seconden** (via USB duurt hetzelfde bestand ongeveer 6 minuten).
+
+![microSD-kaart voor het baken](docs/img/microsd_card.jpg)
 
 ## Starten vanuit de broncode
 

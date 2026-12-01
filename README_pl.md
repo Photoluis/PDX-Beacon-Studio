@@ -43,16 +43,16 @@ cały obraz z czarnymi pasami (*Intero*).
 
 ![Wczytany film](docs/img/step2_video.jpg)
 
+**Dźwięk.** *Sorgente* (źródło): ton 1 kHz radiolatarni, dźwięk filmu (*Audio del video*) lub plik dźwiękowy
+(*File audio…*); *Qualità* 32–64 kbit/s.
+
+![Źródło dźwięku](docs/img/step4_audio.jpg)
+
 **Nadawanie.** *SR minimo* i *FEC più robusto* to najniższa szybkość symbolowa i najbardziej odporny FEC, z jakimi
 będziesz nadawać: z nich liczona jest przepływność wideo, więc plansza działa przy wszystkich ustawieniach równych
 lub wyższych. Szacunek zmienia się od razu (tu 500 kS, FEC 1/2 → wideo 354 kbit/s).
 
 ![Szybkość symbolowa i FEC](docs/img/step3_sr_fec.jpg)
-
-**Dźwięk.** *Sorgente* (źródło): ton 1 kHz radiolatarni, dźwięk filmu (*Audio del video*) lub plik dźwiękowy
-(*File audio…*); *Qualità* 32–64 kbit/s.
-
-![Źródło dźwięku](docs/img/step4_audio.jpg)
 
 **Napisy.** *QRZ e frequenza nell'immagine* umieszcza znak wywoławczy i częstotliwość na obrazie; *Fascia in basso*
 dodaje pasek z licznikiem klatek (przydatny do wykrywania zgubionych klatek po stronie odbiornika).
@@ -71,6 +71,8 @@ Radiolatarnia **nie może nadawać**. Wybierz sposób połączenia komputera z p
 
 - **Wi-Fi (panel):** połącz komputer z punktem dostępowym radiolatarni `<ZNAK>-BEACON` (aktywny tylko przy
   zatrzymanym nadawaniu); adres to `192.168.4.1`. To szybsza droga. Hasło fabryczne: `beacon13cm` (można je zmienić w panelu).
+
+**Radiolatarnia w sieci domowej (firmware v1.3.0):** adres nadaje serwer DHCP routera. Jak go znaleźć: **1)** na liście podłączonych urządzeń routera szukaj nazwy `<znak>-beacon` — np. `iz7pdx-b-beacon` dla IZ7PDX/B (wiele routerów odpowiada też pod `http://iz7pdx-b-beacon`); **2)** w dzienniku szeregowym przy starcie: `WEB rete fissa "…": pagina su http://192.168.x.y`; **3)** w panelu, karta *SIEĆ / SLOTY*, wiersz *Teraz*. Wpisz ten adres w pole Studio (zamiast `192.168.4.1`). Rada: zarezerwuj go w routerze (rezerwacja DHCP), wtedy się nie zmieni.
 
 ![Wgrywanie przez Wi-Fi](docs/img/upload1_wifi.jpg)
 
@@ -98,6 +100,10 @@ i standardowe tło PiP są chronione.
 ![Spód płytki z gniazdem microSD](docs/img/board_back_microsd.jpg)
 
 **Od firmware v1.3.0 radiolatarnia używa karty microSD** (FAT32, folder `beacon`): do 8 plansz po maks. 4 MB, nadawanych po kolei, po jednej na cykl. Wgrywa się je opcją *microSD via Wi-Fi (consigliato)* w karcie *Carica sul beacon* albo kopiuje czytnikiem kart; w panelu zaznacza się je i ustala kolejność (*Monoscopio da trasmettere* = lista microSD). Wewnętrzna pamięć flash nadal mieści jeden własny film (3 MB) i jeden obraz.
+
+**Przesyłanie przez Wi-Fi jest bardzo szybkie** — zarówno przez hotspot radiolatarni, jak i przez sieć domową: zmierzone ok. **570 KB/s**, plansza 2 MB w **mniej niż 4 sekundy** (przez USB ten sam plik trwa ok. 6 minut).
+
+![Karta microSD dla radiolatarni](docs/img/microsd_card.jpg)
 
 ## Uruchomienie ze źródeł
 

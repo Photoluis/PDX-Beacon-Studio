@@ -42,16 +42,16 @@ s černými pruhy (*Intero*).
 
 ![Načtené video](docs/img/step2_video.jpg)
 
+**Zvuk.** *Sorgente* (zdroj): tón 1 kHz majáku, zvuk videa (*Audio del video*) nebo zvukový soubor (*File
+audio…*); *Qualità* 32–64 kbit/s.
+
+![Zdroj zvuku](docs/img/step4_audio.jpg)
+
 **Vysílání.** *SR minimo* a *FEC più robusto* jsou nejnižší symbolová rychlost a nejodolnější FEC, se kterými budete
 vysílat: z nich se počítá datový tok videa, takže monoskop funguje při všech stejných nebo vyšších nastaveních.
 Odhad se změní ihned (zde 500 kS, FEC 1/2 → video 354 kbit/s).
 
 ![Symbolová rychlost a FEC](docs/img/step3_sr_fec.jpg)
-
-**Zvuk.** *Sorgente* (zdroj): tón 1 kHz majáku, zvuk videa (*Audio del video*) nebo zvukový soubor (*File
-audio…*); *Qualità* 32–64 kbit/s.
-
-![Zdroj zvuku](docs/img/step4_audio.jpg)
 
 **Texty.** *QRZ e frequenza nell'immagine* vepíše značku a kmitočet do obrazu; *Fascia in basso* přidá pruh s
 počítadlem snímků (užitečné pro ztracené snímky na straně přijímače).
@@ -70,6 +70,8 @@ Maják **nesmí vysílat**. Zvolte, jak počítač komunikuje s deskou:
 
 - **Wi-Fi (panel):** připojte počítač k přístupovému bodu majáku `<ZNAČKA>-BEACON` (aktivní jen při zastaveném
   vysílání); adresa je `192.168.4.1`. To je rychlejší cesta. Tovární heslo: `beacon13cm` (lze změnit v panelu).
+
+**Maják v domácí síti (firmware v1.3.0):** adresu přidělí DHCP routeru. Jak ji najít: **1)** v seznamu připojených zařízení routeru hledejte název `<značka>-beacon` — např. `iz7pdx-b-beacon` pro IZ7PDX/B (mnoho routerů odpovídá i na `http://iz7pdx-b-beacon`); **2)** v sériovém výpisu při startu: `WEB rete fissa "…": pagina su http://192.168.x.y`; **3)** na ovládacím panelu, karta *SÍŤ / SLOTY*, řádek *Teď*. Tuto adresu zadejte do pole Studia (místo `192.168.4.1`). Tip: rezervujte ji v routeru (rezervace DHCP), pak se už nezmění.
 
 ![Nahrání přes Wi-Fi](docs/img/upload1_wifi.jpg)
 
@@ -97,6 +99,10 @@ standardní pozadí PiP jsou chráněné.
 ![Zadní strana desky se slotem microSD](docs/img/board_back_microsd.jpg)
 
 **Od firmwaru v1.3.0 maják používá microSD** (FAT32, složka `beacon`): až 8 monoskopů po nejvýše 4 MB, vysílaných postupně, jeden za cyklus. Nahrávají se volbou *microSD via Wi-Fi (consigliato)* na kartě *Carica sul beacon* nebo se kopírují čtečkou karet; na ovládacím panelu se zaškrtnou a nastaví se pořadí (*Monoscopio da trasmettere* = seznam microSD). Vnitřní flash dál uchová jedno vlastní video (3 MB) a jeden obrázek.
+
+**Přenos přes Wi-Fi je velmi rychlý** — přes hotspot majáku i přes domácí síť: naměřeno asi **570 KB/s**, monoskop o velikosti 2 MB za **méně než 4 sekundy** (přes USB trvá stejný soubor asi 6 minut).
+
+![Karta microSD pro maják](docs/img/microsd_card.jpg)
 
 ## Spuštění ze zdrojových kódů
 

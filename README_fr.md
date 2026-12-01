@@ -43,16 +43,16 @@ garde l'image entière avec des bandes noires (*Intero*).
 
 ![Vidéo chargée](docs/img/step2_video.jpg)
 
+**Audio.** *Sorgente* (source) : tonalité 1 kHz de la balise, son de la vidéo (*Audio del video*) ou fichier audio
+(*File audio…*) ; *Qualità* 32–64 kbit/s.
+
+![Source audio](docs/img/step4_audio.jpg)
+
 **Émission.** *SR minimo* et *FEC più robusto* sont le débit de symboles le plus bas et le FEC le plus robuste avec
 lesquels on émettra : le débit vidéo en est déduit, la mire passe donc avec tous les réglages égaux ou supérieurs.
 L'estimation change aussitôt (ici 500 kS, FEC 1/2 → vidéo 354 kbit/s).
 
 ![Débit de symboles et FEC](docs/img/step3_sr_fec.jpg)
-
-**Audio.** *Sorgente* (source) : tonalité 1 kHz de la balise, son de la vidéo (*Audio del video*) ou fichier audio
-(*File audio…*) ; *Qualità* 32–64 kbit/s.
-
-![Source audio](docs/img/step4_audio.jpg)
 
 **Textes.** *QRZ e frequenza nell'immagine* écrit l'indicatif et la fréquence sur l'image ; *Fascia in basso*
 ajoute une bande avec le compteur d'images (pratique pour voir les images perdues à la réception).
@@ -71,6 +71,8 @@ La balise **ne doit pas émettre**. Choisir comment le PC dialogue avec la carte
 
 - **Wi-Fi (tableau de bord) :** connecter le PC au point d'accès de la balise `<INDICATIF>-BEACON` (actif seulement
   à émission arrêtée) ; l'adresse est `192.168.4.1`. C'est la voie la plus rapide. Mot de passe d'usine : `beacon13cm` (modifiable dans le tableau de bord).
+
+**Balise sur le réseau domestique (firmware v1.3.0) :** l'adresse est donnée par le DHCP du routeur. Pour la trouver : **1)** dans la liste des appareils connectés au routeur, cherchez le nom `<indicatif>-beacon` — p. ex. `iz7pdx-b-beacon` pour IZ7PDX/B (beaucoup de routeurs répondent aussi à `http://iz7pdx-b-beacon`) ; **2)** dans le journal série au démarrage : `WEB rete fissa "…": pagina su http://192.168.x.y` ; **3)** dans le tableau de bord, onglet *RÉSEAU / SLOTS*, ligne *Maintenant*. Saisissez cette adresse dans le champ du Studio (au lieu de `192.168.4.1`). Conseil : réservez-la dans le routeur (réservation DHCP), elle ne changera plus.
 
 ![Chargement par Wi-Fi](docs/img/upload1_wifi.jpg)
 
@@ -98,6 +100,10 @@ standard et le fond PiP standard sont protégés.
 ![Dos de la carte avec le logement microSD](docs/img/board_back_microsd.jpg)
 
 **Depuis le firmware v1.3.0 la balise utilise la microSD** (FAT32, dossier `beacon`) : jusqu'à 8 mires de 4 Mo chacune au plus, émises en rotation, une par cycle. Les charger avec *microSD via Wi-Fi (consigliato)* dans l'onglet *Carica sul beacon*, ou les copier avec un lecteur de cartes ; dans le tableau de bord, les cocher et fixer l'ordre (*Monoscopio da trasmettere* = liste microSD). La flash interne garde une vidéo (3 Mo) et une image personnalisées.
+
+**Les transferts par Wi-Fi sont très rapides** — par le point d'accès de la balise comme par le réseau domestique : environ **570 Ko/s** mesurés, une mire de 2 Mo en **moins de 4 secondes** (en USB le même fichier prend environ 6 minutes).
+
+![Carte microSD pour la balise](docs/img/microsd_card.jpg)
 
 ## Lancer depuis les sources
 

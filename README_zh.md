@@ -37,13 +37,13 @@
 
 ![已载入视频](docs/img/step2_video.jpg)
 
-**发射参数。** *SR minimo* 和 *FEC più robusto* 是发射时将使用的最低符号率和最强 FEC：视频码率由它们计算，因此在相同或更高的任何设置下测试图都能正常播放。估算值会立即更新（本例 500 kS、FEC 1/2 → 视频 354 kbit/s）。
-
-![符号率与 FEC](docs/img/step3_sr_fec.jpg)
-
 **音频。** *Sorgente*（来源）：信标的 1 kHz 音调、视频自带音频（*Audio del video*）或音频文件（*File audio…*）；*Qualità* 32–64 kbit/s。
 
 ![音频来源](docs/img/step4_audio.jpg)
+
+**发射参数。** *SR minimo* 和 *FEC più robusto* 是发射时将使用的最低符号率和最强 FEC：视频码率由它们计算，因此在相同或更高的任何设置下测试图都能正常播放。估算值会立即更新（本例 500 kS、FEC 1/2 → 视频 354 kbit/s）。
+
+![符号率与 FEC](docs/img/step3_sr_fec.jpg)
 
 **文字。** *QRZ e frequenza nell'immagine* 在画面上写入呼号和频率；*Fascia in basso* 添加带帧计数器的底栏（便于在接收端发现丢帧）。
 
@@ -58,6 +58,8 @@
 信标**不能处于发射状态**。选择电脑与电路板的连接方式：
 
 - **Wi-Fi（控制面板）：** 将电脑连接到信标的热点 `<呼号>-BEACON`（仅在停止发射时开启）；地址为 `192.168.4.1`。这是较快的方式。出厂密码：`beacon13cm`（可在控制面板中修改）。
+
+**信标接入家庭网络（固件 v1.3.0）：** 地址由路由器的 DHCP 分配。查找方法：**1)** 在路由器的已连接设备列表中找名为 `<呼号>-beacon` 的设备 —— 例如 IZ7PDX/B 对应 `iz7pdx-b-beacon`（很多路由器也可直接用 `http://iz7pdx-b-beacon` 访问）；**2)** 启动时的串口日志：`WEB rete fissa "…": pagina su http://192.168.x.y`；**3)** 控制面板的 *网络 / 时隙* 选项卡中的 *当前* 一行。把该地址填入 Studio 的地址栏（代替 `192.168.4.1`）。建议：在路由器中保留该地址（DHCP 保留），以后就不会变。
 
 ![通过 Wi-Fi 写入](docs/img/upload1_wifi.jpg)
 
@@ -80,6 +82,10 @@
 ![带 microSD 卡槽的电路板背面](docs/img/board_back_microsd.jpg)
 
 **从固件 v1.3.0 起信标使用 microSD**（FAT32，`beacon` 文件夹）：最多 8 个测试图，每个最多 4 MB，轮流发射，每个周期一个。可在 *Carica sul beacon* 选项卡中用 *microSD via Wi-Fi (consigliato)* 上传，或用读卡器复制；在控制面板中勾选并设定顺序（*Monoscopio da trasmettere* = microSD 播放列表）。内部闪存仍保存一个自定义视频（3 MB）和一张自定义图片。
+
+**通过 Wi-Fi 传输非常快** —— 无论是信标热点还是家庭网络：实测约 **570 KB/s**，2 MB 的测试图 **不到 4 秒** 即可传完（通过 USB 同样的文件约需 6 分钟）。
+
+![信标用的 microSD 卡](docs/img/microsd_card.jpg)
 
 ## 从源代码运行
 

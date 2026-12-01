@@ -42,16 +42,16 @@ the whole picture with black bars (*Intero*).
 
 ![Video loaded](docs/img/step2_video.jpg)
 
+**Audio.** *Sorgente*: the beacon's 1 kHz tone, the video's own audio (*Audio del video*) or an audio file
+(*File audio…*); *Qualità* 32–64 kbit/s.
+
+![Audio source](docs/img/step4_audio.jpg)
+
 **Transmission.** *SR minimo* and *FEC più robusto* are the lowest symbol rate and the most robust FEC you will
 transmit with: the video bitrate is computed from them, so the monoscope plays correctly at every setting at or
 above them. The estimate changes at once (here 500 kS, FEC 1/2 → video 354 kbit/s).
 
 ![Symbol rate and FEC](docs/img/step3_sr_fec.jpg)
-
-**Audio.** *Sorgente*: the beacon's 1 kHz tone, the video's own audio (*Audio del video*) or an audio file
-(*File audio…*); *Qualità* 32–64 kbit/s.
-
-![Audio source](docs/img/step4_audio.jpg)
 
 **Text.** *QRZ e frequenza nell'immagine* writes the callsign and the frequency on the picture; *Fascia in basso*
 adds a band with the frame counter (useful to see lost frames on the receiver).
@@ -70,6 +70,8 @@ The beacon must **not be transmitting**. Choose how the PC talks to the board:
 
 - **Wi-Fi (dashboard):** join the PC to the beacon's access point `<CALL>-BEACON` (active only when the TX is
   stopped); the address is `192.168.4.1`. This is the faster way. Factory password: `beacon13cm` (it can be changed in the dashboard).
+
+**Beacon on your home network (firmware v1.3.0):** the address is given by your router's DHCP. To find it: **1)** in the router's list of connected devices look for the name `<callsign>-beacon` — e.g. `iz7pdx-b-beacon` for IZ7PDX/B (many routers also answer at `http://iz7pdx-b-beacon`); **2)** on the serial log at start-up: `WEB rete fissa "…": pagina su http://192.168.x.y`; **3)** in the dashboard, tab *NETWORK / SLOTS*, line *Now*. Type that address in the Studio field (instead of `192.168.4.1`). Tip: reserve it in the router (DHCP reservation), so it never changes.
 
 ![Wi-Fi upload](docs/img/upload1_wifi.jpg)
 
@@ -97,6 +99,10 @@ monoscope and the standard PiP background are protected.
 ![Back of the board with the microSD slot](docs/img/board_back_microsd.jpg)
 
 **From firmware v1.3.0 the beacon uses the microSD** (FAT32, folder `beacon`): up to 8 test cards of up to 4 MB each, transmitted in rotation, one per cycle. Upload them with *microSD via Wi-Fi (consigliato)* in the *Carica sul beacon* tab, or copy them with a card reader; tick them and set the order in the dashboard (*Monoscopio da trasmettere* = microSD playlist). The internal flash still holds one custom video (3 MB) and one custom picture.
+
+**Uploads over Wi-Fi are very fast** — beacon hotspot or home network alike: about **570 KB/s** measured, a 2 MB test card in **under 4 seconds** (USB needs about 6 minutes for the same file).
+
+![microSD card for the beacon](docs/img/microsd_card.jpg)
 
 ## Run from source
 

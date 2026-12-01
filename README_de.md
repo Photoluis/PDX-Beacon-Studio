@@ -44,16 +44,16 @@ Beschneiden (*Riempi*) oder zeigt es ganz mit schwarzen Rändern (*Intero*).
 
 ![Video geladen](docs/img/step2_video.jpg)
 
+**Ton.** *Sorgente* (Quelle): 1-kHz-Ton der Bake, Ton des Videos (*Audio del video*) oder eine Audiodatei
+(*File audio…*); *Qualità* 32–64 kbit/s.
+
+![Tonquelle](docs/img/step4_audio.jpg)
+
 **Sendeparameter.** *SR minimo* und *FEC più robusto* sind die niedrigste Symbolrate und der robusteste FEC, mit
 denen gesendet wird: daraus wird die Videobitrate berechnet, so läuft das Testbild bei allen gleichen oder höheren
 Einstellungen. Die Schätzung ändert sich sofort (hier 500 kS, FEC 1/2 → Video 354 kbit/s).
 
 ![Symbolrate und FEC](docs/img/step3_sr_fec.jpg)
-
-**Ton.** *Sorgente* (Quelle): 1-kHz-Ton der Bake, Ton des Videos (*Audio del video*) oder eine Audiodatei
-(*File audio…*); *Qualità* 32–64 kbit/s.
-
-![Tonquelle](docs/img/step4_audio.jpg)
 
 **Schrift.** *QRZ e frequenza nell'immagine* schreibt Rufzeichen und Frequenz ins Bild; *Fascia in basso* fügt
 einen Streifen mit Bildzähler hinzu (zeigt verlorene Bilder am Empfänger).
@@ -72,6 +72,8 @@ Die Bake darf **nicht senden**. Wählen, wie der PC mit der Platine spricht:
 
 - **WLAN (Dashboard):** den PC mit dem Zugangspunkt der Bake `<RUFZEICHEN>-BEACON` verbinden (nur bei gestoppter
   Sendung aktiv); Adresse `192.168.4.1`. Das ist der schnellere Weg. Werkspasswort: `beacon13cm` (im Dashboard änderbar).
+
+**Bake im Heimnetz (Firmware v1.3.0):** die Adresse vergibt der DHCP des Routers. So finden Sie sie: **1)** in der Liste der verbundenen Geräte des Routers nach dem Namen `<rufzeichen>-beacon` suchen — z. B. `iz7pdx-b-beacon` für IZ7PDX/B (viele Router antworten auch unter `http://iz7pdx-b-beacon`); **2)** im seriellen Protokoll beim Start: `WEB rete fissa "…": pagina su http://192.168.x.y`; **3)** im Dashboard, Reiter *NETZ / SLOTS*, Zeile *Jetzt*. Diese Adresse ins Feld des Studios eintragen (statt `192.168.4.1`). Tipp: im Router reservieren (DHCP-Reservierung), dann ändert sie sich nie.
 
 ![Upload über WLAN](docs/img/upload1_wifi.jpg)
 
@@ -99,6 +101,10 @@ und Standard-PiP-Hintergrund sind geschützt.
 ![Rückseite der Platine mit microSD-Steckplatz](docs/img/board_back_microsd.jpg)
 
 **Ab Firmware v1.3.0 nutzt die Bake die microSD** (FAT32, Ordner `beacon`): bis zu 8 Testbilder mit je bis zu 4 MB, rotierend gesendet, eines pro Zyklus. Hochladen mit *microSD via Wi-Fi (consigliato)* im Reiter *Carica sul beacon* oder mit einem Kartenleser kopieren; im Dashboard anhaken und die Reihenfolge festlegen (*Monoscopio da trasmettere* = microSD-Abfolge). Der interne Flash fasst weiterhin ein eigenes Video (3 MB) und ein eigenes Bild.
+
+**Uploads über WLAN sind sehr schnell** — über den Hotspot der Bake ebenso wie über das Heimnetz: gemessen etwa **570 KB/s**, ein Testbild von 2 MB in **unter 4 Sekunden** (über USB dauert dieselbe Datei etwa 6 Minuten).
+
+![microSD-Karte für die Bake](docs/img/microsd_card.jpg)
 
 ## Aus den Quellen starten
 

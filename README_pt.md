@@ -44,16 +44,16 @@ imagem inteira com barras pretas (*Intero*).
 
 ![Vídeo carregado](docs/img/step2_video.jpg)
 
+**Áudio.** *Sorgente* (fonte): tom de 1 kHz do farol, áudio do vídeo (*Audio del video*) ou um ficheiro de áudio
+(*File audio…*); *Qualità* 32–64 kbit/s.
+
+![Fonte de áudio](docs/img/step4_audio.jpg)
+
 **Transmissão.** *SR minimo* e *FEC più robusto* são a taxa de símbolos mais baixa e o FEC mais robusto com que se
 vai transmitir: deles se calcula a taxa de bits do vídeo, por isso o padrão funciona com todas as definições iguais
 ou superiores. A estimativa muda logo (aqui 500 kS, FEC 1/2 → vídeo 354 kbit/s).
 
 ![Taxa de símbolos e FEC](docs/img/step3_sr_fec.jpg)
-
-**Áudio.** *Sorgente* (fonte): tom de 1 kHz do farol, áudio do vídeo (*Audio del video*) ou um ficheiro de áudio
-(*File audio…*); *Qualità* 32–64 kbit/s.
-
-![Fonte de áudio](docs/img/step4_audio.jpg)
 
 **Textos.** *QRZ e frequenza nell'immagine* escreve o indicativo e a frequência na imagem; *Fascia in basso*
 acrescenta uma faixa com o contador de fotogramas (útil para ver fotogramas perdidos na receção).
@@ -72,6 +72,8 @@ O farol **não pode estar a transmitir**. Escolha como o PC comunica com a placa
 
 - **Wi-Fi (painel):** ligue o PC ao ponto de acesso do farol `<INDICATIVO>-BEACON` (ativo só com a TX parada); o
   endereço é `192.168.4.1`. É o caminho mais rápido. Palavra-passe de fábrica: `beacon13cm` (altera-se no painel).
+
+**Beacon na rede de casa (firmware v1.3.0):** o endereço é atribuído pelo DHCP do router. Para o encontrar: **1)** na lista de dispositivos ligados ao router procure o nome `<indicativo>-beacon` — ex. `iz7pdx-b-beacon` para IZ7PDX/B (muitos routers respondem também em `http://iz7pdx-b-beacon`); **2)** no registo série ao arrancar: `WEB rete fissa "…": pagina su http://192.168.x.y`; **3)** no painel, separador *REDE / SLOTS*, linha *Agora*. Escreva esse endereço no campo do Studio (em vez de `192.168.4.1`). Conselho: reserve-o no router (reserva DHCP), assim nunca muda.
 
 ![Carregamento por Wi-Fi](docs/img/upload1_wifi.jpg)
 
@@ -99,6 +101,10 @@ normal e o fundo PiP normal estão protegidos.
 ![Traseira da placa com a ranhura microSD](docs/img/board_back_microsd.jpg)
 
 **A partir do firmware v1.3.0 o beacon usa a microSD** (FAT32, pasta `beacon`): até 8 padrões de teste de até 4 MB cada, transmitidos à vez, um por ciclo. Carregam-se com *microSD via Wi-Fi (consigliato)* no separador *Carica sul beacon*, ou copiam-se com um leitor de cartões; no painel assinalam-se e define-se a ordem (*Monoscopio da trasmettere* = lista microSD). A flash interna guarda um vídeo (3 MB) e uma imagem personalizados.
+
+**As transferências por Wi-Fi são rapidíssimas** — pelo hotspot do beacon ou pela rede de casa: cerca de **570 KB/s** medidos, um padrão de 2 MB em **menos de 4 segundos** (por USB o mesmo ficheiro demora cerca de 6 minutos).
+
+![Cartão microSD para o beacon](docs/img/microsd_card.jpg)
 
 ## Executar a partir do código-fonte
 

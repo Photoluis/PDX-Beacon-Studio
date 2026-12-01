@@ -42,15 +42,15 @@ tiene l'immagine intera con bande nere (*Intero*).
 
 ![Video caricato](docs/img/step2_video.jpg)
 
+**Audio.** *Sorgente*: tono da 1 kHz del beacon, *Audio del video* oppure *File audio…*; *Qualità* 32–64 kbit/s.
+
+![Sorgente audio](docs/img/step4_audio.jpg)
+
 **Trasmissione.** *SR minimo* e *FEC più robusto* sono il symbol rate più basso e il FEC più robusto con cui si
 trasmetterà: da questi si calcola il bitrate del video, così il monoscopio va bene con tutte le impostazioni pari
 o superiori. La stima cambia subito (qui 500 kS, FEC 1/2 → video 354 kbit/s).
 
 ![Symbol rate e FEC](docs/img/step3_sr_fec.jpg)
-
-**Audio.** *Sorgente*: tono da 1 kHz del beacon, *Audio del video* oppure *File audio…*; *Qualità* 32–64 kbit/s.
-
-![Sorgente audio](docs/img/step4_audio.jpg)
 
 **Scritte.** *QRZ e frequenza nell'immagine* scrive nominativo e frequenza sull'immagine; *Fascia in basso*
 aggiunge una fascia con il contatore dei fotogrammi (utile per vedere i fotogrammi persi in ricezione).
@@ -69,6 +69,8 @@ Il beacon **non deve trasmettere**. Scegliere come il PC parla con la scheda:
 
 - **Wi-Fi (dashboard):** collegare il PC all'access point del beacon `<QRZ>-BEACON` (attivo solo a TX ferma);
   l'indirizzo è `192.168.4.1`. È la strada più veloce. Password di fabbrica: `beacon13cm` (si cambia dalla dashboard).
+
+**Beacon sulla rete di casa (firmware v1.3.0):** l'indirizzo lo assegna il DHCP del router. Per trovarlo: **1)** nell'elenco dei dispositivi collegati al router cercate il nome `<nominativo>-beacon` — es. `iz7pdx-b-beacon` per IZ7PDX/B (molti router rispondono anche a `http://iz7pdx-b-beacon`); **2)** sulla seriale all'avvio: `WEB rete fissa "…": pagina su http://192.168.x.y`; **3)** nella dashboard, scheda *RETE / SLOT*, riga *Adesso*. Scrivete quell'indirizzo nel campo dello Studio (al posto di `192.168.4.1`). Consiglio: prenotatelo nel router (prenotazione DHCP), così non cambia più.
 
 ![Caricamento via Wi-Fi](docs/img/upload1_wifi.jpg)
 
@@ -96,6 +98,10 @@ monoscopio standard e lo sfondo standard del PiP sono protetti.
 ![Retro della scheda con la microSD](docs/img/board_back_microsd.jpg)
 
 **Dal firmware v1.3.0 il beacon usa la microSD** (FAT32, cartella `beacon`): fino a 8 monoscopi da 4 MB l'uno, trasmessi a rotazione, uno per ciclo. Si caricano con *microSD via Wi-Fi (consigliato)* nella scheda *Carica sul beacon*, oppure si copiano con un lettore di schede; nella dashboard si spuntano e si mette l'ordine (*Monoscopio da trasmettere* = scaletta microSD). La flash interna conserva un video (3 MB) e un'immagine personalizzati.
+
+**I trasferimenti via Wi-Fi sono velocissimi** — sia con l'hotspot del beacon sia con la rete di casa: circa **570 KB/s** misurati, un monoscopio da 2 MB in **meno di 4 secondi** (via USB lo stesso file richiede circa 6 minuti).
+
+![microSD per il beacon](docs/img/microsd_card.jpg)
 
 ## Avvio dai sorgenti
 
